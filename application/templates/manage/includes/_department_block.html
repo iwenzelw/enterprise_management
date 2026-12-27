@@ -1,0 +1,48 @@
+{# Карточка подразделения и его объектов в Административной области #}
+<article class="container-card section-spacer">
+    <div class="doc-header">
+        <div>
+            <h3>{{ dept.name }} <small class="text-muted">({{ dept.company.name }})</small></h3>
+        </div>
+        <form method="post" class="inline-actions">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_department">
+            <input type="hidden" name="department_id" value="{{ dept.id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Удалить подразделение</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Название объекта</th>
+                    <th>Адрес</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in dept.objects.all %}
+                    {% if not obj.is_deleted %}
+                        <tr>
+                            <td><strong>{{ obj.name }}</strong></td>
+                            <td>{{ obj.address|default:"—" }}</td>
+                            <td>
+                                <form method="post" class="inline-actions">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_object">
+                                    <input type="hidden" name="object_id" value="{{ obj.id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% empty %}
+                    <tr>
+                        <td colspan="3"><em>Объектов в этом подразделении пока нет.</em></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>

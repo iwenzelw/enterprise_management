@@ -1,0 +1,20 @@
+{% extends "work/base_work.html" %}
+
+{% block title %}Выплаты ЗП и финансы — Рабочая область{% endblock %}
+
+{% block content %}
+    <div class="doc-header">
+        <div>
+            <h1>Выплаты ЗП, ставки и подотчёт</h1>
+            <p class="text-muted">Тарифные ставки, расчётные ведомости с переносом долга, выплаты и подотчётные средства</p>
+        </div>
+    </div>
+
+    {% include "work/includes/_rates_section.html" %}
+    <div class="section-spacer">
+        {% include "work/includes/_payments_section.html" %}
+    </div>
+    <div class="section-spacer">
+        {% include "work/includes/_petty_cash_section.html" %}
+    </div>
+{% endblock %}

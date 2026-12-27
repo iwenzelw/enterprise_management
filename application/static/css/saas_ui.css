@@ -1,0 +1,708 @@
+/* Семантические цветовые токены: светлая тема и основа для тёмной. */
+:root {
+    color-scheme: light;
+    --color-surface-canvas: #e4e4e4;
+    --color-surface-default: #ffffff;
+    --color-surface-subtle: #f5f7fb;
+    --color-surface-muted: #e9eef5;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #59697f;
+    --color-text-disabled: #94a3b8;
+    --color-border-default: #d5deea;
+    --color-border-strong: #bdc9d9;
+    --color-action-primary: #2563eb;
+    --color-action-primary-hover: #1d4ed8;
+    --color-action-primary-soft: #eaf2ff;
+    --color-action-primary-border: var(--color-selection-border);
+    --color-selection-surface: #cfe2ff;
+    --color-selection-border: #93c5fd;
+    --color-search-counter-surface: #ffffff;
+    --color-search-counter-text: #1d4ed8;
+    --color-search-counter-border: #bfdbfe;
+    --color-focus-ring: rgba(37, 99, 235, 0.16);
+    --color-table-border: var(--color-border-strong);
+    --color-table-hover-border: #60a5fa;
+    --color-text-on-accent: #ffffff;
+
+    --color-status-active-accent: #00cc33;
+    --color-status-active-row: #f5fff5;
+    --color-status-active-sticky: #f5fff5;
+    --color-status-active-badge: #ccffcc;
+    --color-status-active-text: #003300;
+    --color-status-active-border: #00cc33;
+    --color-status-active-button: #00cc33;
+    --color-status-active-button-text: #003300;
+
+    --color-status-vacation-accent: #ffcc33;
+    --color-status-vacation-row: #ffffcc;
+    --color-status-vacation-sticky: #ffffcc;
+    --color-status-vacation-badge: #ffffcc;
+    --color-status-vacation-text: #333300;
+    --color-status-vacation-border: #ffcc33;
+    --color-status-vacation-button: var(--color-status-vacation-accent);
+    --color-status-vacation-button-text: #333300;
+
+    --color-status-sick-accent: #3399ff;
+    --color-status-sick-row: #ccccff;
+    --color-status-sick-sticky: #ccccff;
+    --color-status-sick-badge: #ccccff;
+    --color-status-sick-text: #000033;
+    --color-status-sick-border: #3399ff;
+    --color-status-sick-button: #3399ff;
+    --color-status-sick-button-text: #003366;
+
+    --color-status-standby-accent: #cc66ff;
+    --color-status-standby-row: #ffccff;
+    --color-status-standby-sticky: #ffccff;
+    --color-status-standby-badge: #ffccff;
+    --color-status-standby-text: #330033;
+    --color-status-standby-border: #cc66ff;
+    --color-status-standby-button: var(--color-status-standby-accent);
+    --color-status-standby-button-text: #330033;
+
+    --color-status-dismissed-accent: #ff3333;
+    --color-status-dismissed-row: #ffcccc;
+    --color-status-dismissed-sticky: #ffcccc;
+    --color-status-dismissed-badge: #ffcccc;
+    --color-status-dismissed-text: #330000;
+    --color-status-dismissed-border: #ff3333;
+    --color-status-dismissed-button: #ff3333;
+    --color-status-dismissed-button-text: #330000;
+
+    --color-attendance-work-button: var(--color-status-active-button);
+    --color-attendance-work-button-text: var(--color-status-active-button-text);
+    --color-attendance-work-idle-surface: #ccffcc;
+    --color-attendance-work-idle-border: #00cc33;
+    --color-attendance-rest-button: #ff9966;
+    --color-attendance-rest-button-text: #663300;
+    --color-attendance-rest-idle-surface: #ffcc99;
+    --color-attendance-rest-idle-text: #663300;
+    --color-attendance-rest-idle-border: #ff9966;
+    --color-attendance-vacation-idle-surface: #ffffcc;
+    --color-attendance-vacation-idle-border: var(--color-status-vacation-border);
+    --color-attendance-vacation-button-text: var(--color-status-vacation-button-text);
+    --color-attendance-sick-idle-surface: #ccccff;
+    --color-attendance-sick-idle-border: var(--color-status-sick-border);
+    --color-attendance-sick-button-text: var(--color-status-sick-button-text);
+    --color-attendance-travel-button: #33ccff;
+    --color-attendance-travel-button-text: #003333;
+    --color-attendance-travel-idle-surface: #ccffff;
+    --color-attendance-travel-idle-border: #33ccff;
+    --color-attendance-absence-button: var(--color-status-dismissed-button);
+    --color-attendance-absence-button-text: var(--color-status-dismissed-button-text);
+    --color-attendance-absence-idle-surface: #ffcccc;
+    --color-attendance-absence-idle-border: var(--color-status-dismissed-border);
+
+    --color-attendance-work-surface: #ccffcc;
+    --color-attendance-work-text: var(--color-status-active-text);
+    --color-attendance-rest-surface: #ffcc99;
+    --color-attendance-rest-text: #663300;
+    --color-attendance-vacation-surface: var(--color-status-vacation-badge);
+    --color-attendance-vacation-text: var(--color-status-vacation-text);
+    --color-attendance-sick-surface: var(--color-status-sick-badge);
+    --color-attendance-sick-text: var(--color-status-sick-text);
+    --color-attendance-travel-surface: #ccffff;
+    --color-attendance-travel-text: #003333;
+    --color-attendance-absence-surface: var(--color-status-dismissed-badge);
+    --color-attendance-absence-text: var(--color-status-dismissed-text);
+    --color-calendar-weekend-surface: var(--color-attendance-absence-surface);
+    --color-calendar-weekend-text: var(--color-attendance-absence-text);
+    --color-calendar-holiday-surface: #ffccff;
+    --color-calendar-holiday-text: #330033;
+    --color-calendar-holiday-header: #ff6699;
+
+    /* Compatibility aliases for existing web styles. */
+    --saas-bg: var(--color-surface-canvas);
+    --saas-surface: var(--color-surface-default);
+    --saas-surface-soft: var(--color-surface-subtle);
+    --saas-border: var(--color-border-default);
+    --saas-border-strong: var(--color-border-strong);
+    --saas-text: var(--color-text-primary);
+    --saas-muted: var(--color-text-secondary);
+    --saas-primary: var(--color-action-primary);
+    --saas-primary-hover: var(--color-action-primary-hover);
+    --saas-primary-soft: var(--color-action-primary-soft);
+    --saas-table-border: var(--color-table-border);
+    --saas-table-hover-border: var(--color-table-hover-border);
+}
+
+@media screen {
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-surface-canvas: #0b1220;
+    --color-surface-default: #111827;
+    --color-surface-subtle: #1f2937;
+    --color-surface-muted: #273449;
+    --color-text-primary: #f8fafc;
+    --color-text-secondary: #cbd5e1;
+    --color-text-disabled: #94a3b8;
+    --color-border-default: #334155;
+    --color-border-strong: #475569;
+    --color-action-primary: #60a5fa;
+    --color-action-primary-hover: #93c5fd;
+    --color-action-primary-soft: #172554;
+    --color-action-primary-border: #1d4ed8;
+    --color-selection-surface: #1e3a5f;
+    --color-selection-border: #3b82f6;
+    --color-search-counter-surface: var(--color-surface-subtle);
+    --color-search-counter-text: var(--color-action-primary);
+    --color-search-counter-border: var(--color-border-strong);
+    --color-text-on-accent: #0b1220;
+    --color-focus-ring: rgba(96, 165, 250, 0.3);
+    --color-table-border: #475569;
+    --color-table-hover-border: #60a5fa;
+
+    --color-status-active-row: rgba(16, 185, 129, 0.12);
+    --color-status-active-sticky: #12332c;
+    --color-status-active-badge: #064e3b;
+    --color-status-active-text: #a7f3d0;
+    --color-status-active-border: #047857;
+    --color-status-active-button: #00cc33;
+    --color-status-active-button-text: #003300;
+    --color-status-vacation-row: rgba(245, 158, 11, 0.12);
+    --color-status-vacation-sticky: #3b2b13;
+    --color-status-vacation-badge: #78350f;
+    --color-status-vacation-text: #fde68a;
+    --color-status-vacation-border: #b45309;
+    --color-status-vacation-button: #ffcc33;
+    --color-status-vacation-button-text: #333300;
+    --color-status-sick-row: rgba(59, 130, 246, 0.12);
+    --color-status-sick-sticky: #172c4a;
+    --color-status-sick-badge: #1e3a8a;
+    --color-status-sick-text: #bfdbfe;
+    --color-status-sick-border: #1d4ed8;
+    --color-status-sick-button: #3399ff;
+    --color-status-sick-button-text: #003366;
+    --color-status-standby-row: rgba(147, 51, 234, 0.12);
+    --color-status-standby-sticky: #2e1b45;
+    --color-status-standby-badge: #581c87;
+    --color-status-standby-text: #e9d5ff;
+    --color-status-standby-border: #7e22ce;
+    --color-status-standby-button: #cc66ff;
+    --color-status-standby-button-text: #330033;
+    --color-status-dismissed-row: rgba(148, 163, 184, 0.12);
+    --color-status-dismissed-sticky: #273449;
+    --color-status-dismissed-badge: #7f1d1d;
+    --color-status-dismissed-text: #fecaca;
+    --color-status-dismissed-border: #b91c1c;
+    --color-status-dismissed-button: #ff3333;
+    --color-status-dismissed-button-text: #330000;
+
+    --color-attendance-work-button: var(--color-status-active-button);
+    --color-attendance-work-button-text: var(--color-status-active-button-text);
+    --color-attendance-work-idle-surface: #12332c;
+    --color-attendance-work-idle-border: #047857;
+    --color-attendance-rest-button: #ff9966;
+    --color-attendance-rest-button-text: #663300;
+    --color-attendance-rest-idle-surface: #3f2a22;
+    --color-attendance-rest-idle-text: #ffcc99;
+    --color-attendance-rest-idle-border: #a6532b;
+    --color-attendance-vacation-idle-surface: #3b2b13;
+    --color-attendance-vacation-idle-border: #b45309;
+    --color-attendance-sick-idle-surface: #172c4a;
+    --color-attendance-sick-idle-border: #1d4ed8;
+    --color-attendance-travel-button: #33ccff;
+    --color-attendance-travel-button-text: #003333;
+    --color-attendance-travel-idle-surface: #12334a;
+    --color-attendance-travel-idle-border: #0369a1;
+    --color-attendance-absence-button: var(--color-status-dismissed-button);
+    --color-attendance-absence-button-text: var(--color-status-dismissed-button-text);
+    --color-attendance-absence-idle-surface: #451a1a;
+    --color-attendance-absence-idle-border: #b91c1c;
+
+    --color-attendance-work-surface: #12332c;
+    --color-attendance-work-text: #a7f3d0;
+    --color-attendance-rest-surface: #3f2a22;
+    --color-attendance-rest-text: #ffcc99;
+    --color-attendance-vacation-surface: #3b2b13;
+    --color-attendance-vacation-text: #fde68a;
+    --color-attendance-sick-surface: #172c4a;
+    --color-attendance-sick-text: #bfdbfe;
+    --color-attendance-travel-surface: #12334a;
+    --color-attendance-travel-text: #bae6fd;
+    --color-attendance-absence-surface: #451a1a;
+    --color-attendance-absence-text: #fecaca;
+    --color-calendar-weekend-surface: #451a1a;
+    --color-calendar-weekend-text: #fecaca;
+    --color-calendar-holiday-surface: #7f1d1d;
+    --color-calendar-holiday-text: #fecaca;
+    --color-calendar-holiday-header: #991b1b;
+}
+}
+
+.employee-status-badge--active,
+.employee-status-badge--vacation,
+.employee-status-badge--sick,
+.employee-status-badge--standby,
+.employee-status-badge--dismissed {
+    border: 1px solid;
+}
+.employee-status-badge--active { background: var(--color-status-active-badge); color: var(--color-status-active-text); }
+.employee-status-badge--vacation { background: var(--color-status-vacation-badge); color: var(--color-status-vacation-text); }
+.employee-status-badge--sick { background: var(--color-status-sick-badge); color: var(--color-status-sick-text); }
+.employee-status-badge--standby { background: var(--color-status-standby-badge); color: var(--color-status-standby-text); }
+.employee-status-badge--dismissed { background: var(--color-status-dismissed-badge); color: var(--color-status-dismissed-text); }
+.employee-status-badge--active.border { border-color: var(--color-status-active-border); }
+.employee-status-badge--vacation.border { border-color: var(--color-status-vacation-border); }
+.employee-status-badge--sick.border { border-color: var(--color-status-sick-border); }
+.employee-status-badge--standby.border { border-color: var(--color-status-standby-border); }
+.employee-status-badge--dismissed.border { border-color: var(--color-status-dismissed-border); }
+
+.employee-status-option--active.border { background: var(--color-status-active-button); color: var(--color-status-active-button-text); border-color: var(--color-status-active-button); }
+.employee-status-option--vacation.border { background: var(--color-status-vacation-button); color: var(--color-status-vacation-button-text); border-color: var(--color-status-vacation-button); }
+.employee-status-option--sick.border { background: var(--color-status-sick-button); color: var(--color-status-sick-button-text); border-color: var(--color-status-sick-button); }
+.employee-status-option--standby.border { background: var(--color-status-standby-button); color: var(--color-status-standby-button-text); border-color: var(--color-status-standby-button); }
+.employee-status-option--dismissed.border { background: var(--color-status-dismissed-button); color: var(--color-status-dismissed-button-text); border-color: var(--color-status-dismissed-button); }
+
+.attendance-code--work-active.border { background: var(--color-attendance-work-button); color: var(--color-attendance-work-button-text); border-color: var(--color-attendance-work-button); }
+.attendance-code--work-idle.border { background: var(--color-attendance-work-idle-surface); color: var(--color-attendance-work-text); border-color: var(--color-attendance-work-idle-border); }
+.attendance-code--rest-active.border { background: var(--color-attendance-rest-button); color: var(--color-attendance-rest-button-text); border-color: var(--color-attendance-rest-button); }
+.attendance-code--rest-idle.border { background: var(--color-attendance-rest-idle-surface); color: var(--color-attendance-rest-idle-text); border-color: var(--color-attendance-rest-idle-border); }
+.attendance-code--idle.border { background: var(--color-surface-subtle); color: var(--color-text-primary); border-color: var(--color-border-default); }
+.attendance-code--vacation-active.border { background: var(--color-status-vacation-button); color: var(--color-attendance-vacation-button-text); border-color: var(--color-status-vacation-button); }
+.attendance-code--vacation-idle.border { background: var(--color-attendance-vacation-idle-surface); color: var(--color-attendance-vacation-text); border-color: var(--color-attendance-vacation-idle-border); }
+.attendance-code--sick-active.border { background: var(--color-status-sick-button); color: var(--color-attendance-sick-button-text); border-color: var(--color-status-sick-button); }
+.attendance-code--sick-idle.border { background: var(--color-attendance-sick-idle-surface); color: var(--color-attendance-sick-text); border-color: var(--color-attendance-sick-idle-border); }
+.attendance-code--travel-active.border { background: var(--color-attendance-travel-button); color: var(--color-attendance-travel-button-text); border-color: var(--color-attendance-travel-button); }
+.attendance-code--travel-idle.border { background: var(--color-attendance-travel-idle-surface); color: var(--color-attendance-travel-text); border-color: var(--color-attendance-travel-idle-border); }
+.attendance-code--absence-active.border { background: var(--color-attendance-absence-button); color: var(--color-attendance-absence-button-text); border-color: var(--color-attendance-absence-button); }
+.attendance-code--absence-idle.border { background: var(--color-attendance-absence-idle-surface); color: var(--color-attendance-absence-text); border-color: var(--color-attendance-absence-idle-border); }
+.attendance-code--custom-active.border { background: var(--color-action-primary); color: var(--color-text-on-accent); border-color: var(--color-action-primary); }
+
+.pwa-attendance-cell--work { background: var(--color-attendance-work-surface); color: var(--color-attendance-work-text); font-weight: 700; }
+.pwa-attendance-cell--rest { background: var(--color-attendance-rest-surface); color: var(--color-attendance-rest-text); font-weight: 700; }
+.pwa-attendance-cell--vacation { background: var(--color-attendance-vacation-surface); color: var(--color-attendance-vacation-text); font-weight: 700; }
+.pwa-attendance-cell--sick { background: var(--color-attendance-sick-surface); color: var(--color-attendance-sick-text); font-weight: 700; }
+.pwa-attendance-cell--travel { background: var(--color-attendance-travel-surface); color: var(--color-attendance-travel-text); font-weight: 700; }
+.pwa-attendance-cell--absence { background: var(--color-attendance-absence-surface); color: var(--color-attendance-absence-text); font-weight: 700; }
+.pwa-calendar-weekend,
+.pwa-calendar-weekend-header { background: var(--color-calendar-weekend-surface); color: var(--color-calendar-weekend-text); }
+.pwa-calendar-holiday { background: var(--color-calendar-holiday-surface); color: var(--color-calendar-holiday-text); }
+.pwa-calendar-holiday-header { background: var(--color-calendar-holiday-header); color: var(--color-calendar-holiday-text); }
+
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 10px;
+    background: var(--color-surface-default);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.theme-toggle-btn:hover {
+    background: var(--color-action-primary-soft);
+    color: var(--color-action-primary);
+}
+.theme-toggle-btn span { font-size: 19px; line-height: 1; }
+.theme-toggle-btn svg { width: 17px; height: 17px; }
+.theme-toggle-floating { position: fixed; top: 16px; right: 16px; z-index: 50; }
+
+.search-count-badge {
+    background: var(--color-search-counter-surface);
+    color: var(--color-search-counter-text);
+    border: 1px solid var(--color-search-counter-border);
+}
+
+.navbar-logo { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+.navbar-company-name { color: var(--color-text-primary); }
+.navbar-user-details { text-align: right; line-height: 1.15; }
+.navbar-user-name { font-size: 12.5px; font-weight: 700; color: var(--color-text-primary); }
+.navbar-user-role { font-size: 10.5px; color: var(--color-text-secondary); }
+
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+}
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 16px;
+    background: var(--color-surface-default);
+    color: var(--color-text-primary);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.login-header { text-align: center; margin-bottom: 24px; }
+.login-lock-icon { font-size: 32px; margin-bottom: 8px; }
+.login-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-bottom: 4px;
+    color: var(--color-text-primary);
+    font-size: 20px;
+}
+.login-logo {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(30, 64, 175, 0.25);
+}
+.login-subtitle { color: var(--color-text-secondary); font-size: 13px; }
+.login-error {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-status-dismissed-border);
+    border-radius: 8px;
+    background: var(--color-status-dismissed-badge);
+    color: var(--color-status-dismissed-text);
+    font-size: 13px;
+}
+.login-submit { width: 100%; margin-top: 8px; padding: 10px; justify-content: center; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-disabled); }
+
+@media screen {
+    body { background-color: var(--saas-bg) !important; color: var(--saas-text) !important; }
+    nav, .navbar, header {
+        background: var(--saas-surface) !important;
+        border: 1px solid var(--saas-border) !important;
+        border-radius: 16px !important;
+        margin: 10px auto 14px auto !important;
+        max-width: 1440px !important;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
+        padding: 6px 14px !important;
+    }
+    nav a[href="/"], .navbar a[href="/"], header a[href="/"] { white-space: nowrap !important; font-size: clamp(13px, 1.2vw, 17px) !important; flex-shrink: 0 !important; }
+    nav a, .navbar a, header a { white-space: nowrap !important; border-radius: 999px !important; padding: 6px 13px !important; font-size: 13.5px !important; font-weight: 600 !important; }
+    nav a.active, .navbar a.active, header a.active { background: var(--saas-primary) !important; color: var(--color-text-on-accent) !important; }
+    .main-wrapper { max-width: 1440px !important; }
+    .container-card, .card, .org-card, .stat-card, .dash-card, div[style*="overflow-x"] {
+        background: var(--saas-surface) !important;
+        border: 1px solid var(--saas-border) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
+        padding: 12px !important;
+    }
+    .payments-filter-bar, .filters-bar, .sum-filter-bar, .tabel-filter-bar, #empFiltersBar {
+        background: var(--saas-surface) !important;
+        border: 1px solid var(--saas-border) !important;
+        border-radius: 14px !important;
+        padding: 10px 14px !important;
+        margin-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+    }
+    .saas-filters-collapsed,
+    #empFiltersBar.saas-filters-collapsed { display: none !important; }
+    .btn, .btn-secondary { background: var(--saas-surface) !important; border: 1px solid var(--saas-border-strong) !important; border-radius: 10px !important; color: var(--saas-text) !important; font-weight: 600 !important; font-size: 12.5px !important; padding: 5px 12px !important; }
+    .btn:hover, .btn-secondary:hover { background: var(--saas-primary-soft) !important; border-color: var(--color-action-primary-border) !important; color: var(--saas-primary) !important; }
+    .btn-primary { background: var(--saas-primary) !important; border-color: var(--saas-primary) !important; color: var(--color-text-on-accent) !important; }
+    .btn-primary:hover { background: var(--saas-primary-hover) !important; color: var(--color-text-on-accent) !important; }
+    body.bg-slate-50 { background-color: var(--saas-bg) !important; }
+}
+@media print {
+    nav, .navbar, header, .saas-filter-toggle-btn { display: none !important; }
+    body, .container-card, .card, .org-card, div[style*="overflow-x"] { background: #ffffff !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; }
+}
+
+/* 1. Шапка страницы (заголовок слева + кнопки Сводная / Квитки / Печать справа) и полный навбар */
+@media screen {
+    nav, .navbar, header { max-width: 100% !important; margin: 8px 12px 12px 12px !important; padding: 6px 12px !important; }
+    nav a, .navbar a, header a { padding: 5px 10px !important; font-size: 13px !important; }
+    .main-wrapper { max-width: 100% !important; padding: 0 14px 24px 14px !important; }
+
+    .doc-header, .payments-top-bar, .sum-top-bar {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+    }
+    .doc-header > div:first-child, .payments-top-bar > div:first-child, .sum-top-bar > div:first-child {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+    .doc-header .controls, .payments-top-bar > .no-print, .sum-top-bar > .no-print {
+        margin-left: auto !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    /* 2. Выделение строки: мягкое голубое затемнение + тонкая синяя полоска слева (без зелёной) */
+    tr.tabel-row-selected td,
+    tr.tabel-row-selected td.sticky-col-num,
+    tr.tabel-row-selected td.sticky-col-name,
+    tr.emp-selected td,
+    tr.payment-row-selected td {
+        background-color: var(--color-selection-surface) !important;
+        border-left-color: transparent !important;
+    }
+    tr.tabel-row-selected td:first-child,
+    tr.emp-selected td:first-child,
+    tr.payment-row-selected td:first-child {
+        box-shadow: inset 4px 0 0 var(--color-action-primary) !important;
+        border-left: none !important;
+    }
+    tr.tabel-row-selected .tabel-num-btn,
+    tr.payment-row-selected .row-num-btn,
+    tr.emp-selected .emp-tabel-pick {
+        background: var(--color-action-primary) !important;
+        color: var(--color-text-on-accent) !important;
+        border-color: var(--color-action-primary-hover) !important;
+        font-weight: 700 !important;
+    }
+}
+
+/* ЕДИНОЕ ВЫРАЗИТЕЛЬНОЕ ВЫДЕЛЕНИЕ СТРОКИ НА ВСЕХ СТРАНИЦАХ ПРОЕКТА */
+@media screen {
+    .main-wrapper table tbody tr.tabel-row-selected td,
+    .main-wrapper table tbody tr.emp-selected td,
+    .main-wrapper table tbody tr.payment-row-selected td,
+    .main-wrapper table tbody tr.sum-row-selected td,
+    .main-wrapper table tbody tr.summary-row-selected td,
+    .main-wrapper table tbody tr.selected td,
+    .main-wrapper table tbody tr[data-selected="1"] td {
+        background-color: var(--color-selection-surface) !important;
+        border-top: 1px solid var(--color-selection-border) !important;
+        border-bottom: 1px solid var(--color-selection-border) !important;
+    }
+    .main-wrapper table tbody tr.tabel-row-selected td:first-child,
+    .main-wrapper table tbody tr.emp-selected td:first-child,
+    .main-wrapper table tbody tr.payment-row-selected td:first-child,
+    .main-wrapper table tbody tr.sum-row-selected td:first-child,
+    .main-wrapper table tbody tr.summary-row-selected td:first-child,
+    .main-wrapper table tbody tr.selected td:first-child,
+    .main-wrapper table tbody tr[data-selected="1"] td:first-child {
+        box-shadow: inset 4px 0 0 var(--color-action-primary) !important;
+    }
+    .main-wrapper table tbody tr.summary-row-selected td.js-summary-select {
+        color: var(--color-action-primary) !important;
+        font-weight: 700 !important;
+    }
+    .main-wrapper table tbody tr.tabel-row-selected .tabel-num-btn,
+    .main-wrapper table tbody tr.emp-selected .emp-tabel-pick,
+    .main-wrapper table tbody tr.payment-row-selected .row-num-btn,
+    .main-wrapper table tbody tr.sum-row-selected .js-print-toggle,
+    .main-wrapper table tbody tr.selected .js-print-toggle,
+    .main-wrapper table tbody tr[data-selected="1"] .js-print-toggle {
+        background: var(--color-action-primary) !important;
+        color: var(--color-text-on-accent) !important;
+        border-color: var(--color-action-primary-hover) !important;
+        font-weight: 700 !important;
+    }
+}
+
+/* Единое выделение строки на ВСЕХ страницах (включая Сводную и Сотрудников через :has) */
+@media screen {
+    .main-wrapper table tbody tr:has(.emp-tabel-pick[data-selected="1"]) td,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="rgb(37, 99, 235)"]) td,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="#2563eb"]) td,
+    .main-wrapper table tbody tr:has(.js-print-toggle.active) td,
+    .main-wrapper table tbody tr:has(input[type="checkbox"]:checked) td {
+        background-color: var(--color-selection-surface) !important;
+        border-top: 1px solid var(--color-selection-border) !important;
+        border-bottom: 1px solid var(--color-selection-border) !important;
+    }
+    .main-wrapper table tbody tr:has(.emp-tabel-pick[data-selected="1"]) td:first-child,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="rgb(37, 99, 235)"]) td:first-child,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="#2563eb"]) td:first-child,
+    .main-wrapper table tbody tr:has(.js-print-toggle.active) td:first-child,
+    .main-wrapper table tbody tr:has(input[type="checkbox"]:checked) td:first-child {
+        box-shadow: inset 4px 0 0 var(--color-action-primary) !important;
+    }
+    .main-wrapper table tbody tr:has(.emp-tabel-pick[data-selected="1"]) .emp-tabel-pick,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="rgb(37, 99, 235)"]) .js-print-toggle,
+    .main-wrapper table tbody tr:has(.js-print-toggle[style*="#2563eb"]) .js-print-toggle {
+        background: var(--color-action-primary) !important;
+        color: var(--color-text-on-accent) !important;
+        border-color: var(--color-action-primary-hover) !important;
+        font-weight: 700 !important;
+    }
+}
+
+/* Полоса фильтров в одну ровную строку */
+@media screen and (min-width: 860px) {
+    .payments-filter-bar, .filters-bar, .sum-filter-bar, .tabel-filter-bar {
+        flex-wrap: nowrap !important;
+    }
+    .payments-filter-bar select, .filters-bar select, .sum-filter-bar select, .tabel-filter-bar select {
+        min-width: 90px !important;
+        flex: 1 1 auto !important;
+    }
+    .payments-filter-bar select[name="month"], .filters-bar select[name="month"],
+    .payments-filter-bar select[name="year"], .filters-bar select[name="year"], .sum-filter-bar select[name="year"] {
+        flex: 0 0 auto !important;
+        width: auto !important;
+    }
+    .payments-filter-bar button[type="submit"], .filters-bar button[type="submit"], .sum-filter-bar button[type="submit"], .tabel-filter-bar button[type="submit"] {
+        flex-shrink: 0 !important;
+    }
+}
+
+@media screen {
+    nav, .navbar, header { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
+    nav a, .navbar a, header a { padding: 5px 8px !important; font-size: 12.5px !important; }
+}
+
+@media screen {
+    .main-wrapper table th,
+    .main-wrapper table td {
+        border: 1px solid var(--saas-table-border) !important;
+    }
+
+    .main-wrapper table tbody tr:hover > td {
+        border-top-color: var(--saas-table-hover-border) !important;
+        border-bottom-color: var(--saas-table-hover-border) !important;
+    }
+
+    .main-wrapper table tbody tr:hover > td:first-child {
+        border-left-color: var(--saas-table-hover-border) !important;
+    }
+
+    .main-wrapper table tbody tr:hover > td:last-child {
+        border-right-color: var(--saas-table-hover-border) !important;
+    }
+}
+
+@media screen {
+    :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea,
+    :root[data-theme="dark"] .form-control {
+        background-color: var(--color-surface-default) !important;
+        color: var(--color-text-primary) !important;
+        border-color: var(--color-border-strong) !important;
+    }
+
+    :root[data-theme="dark"] input::placeholder,
+    :root[data-theme="dark"] textarea::placeholder {
+        color: var(--color-text-disabled);
+    }
+
+    :root[data-theme="dark"] input[type="checkbox"],
+    :root[data-theme="dark"] input[type="radio"] {
+        accent-color: var(--color-action-primary);
+    }
+
+}
+
+/* Подсветка полей карточки сотрудника при ошибках и предупреждениях (единый вид в светлой и тёмной темах) */
+.form-control.emp-field-error {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22) !important;
+}
+
+.form-control.emp-field-warn {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2) !important;
+}
+
+/* Чёткий контраст таблиц поверх серой подложки */
+.table-wrapper {
+    background-color: var(--color-surface-default);
+    border-radius: 10px;
+}
+.emp-table td {
+    background-color: var(--color-surface-default);
+}
+
+[title="Руководитель объекта"] svg { color: #f59e0b !important; stroke: #f59e0b !important; }
+[title="Мастер / Бригадир"] svg { color: #3b82f6 !important; stroke: #3b82f6 !important; }
+
+[title*="Руководитель"] svg, .ico-crown svg { color: #f59e0b !important; stroke: #f59e0b !important; }
+[title*="Мастер"] svg, [title*="Бригадир"] svg, .ico-hardhat svg { color: #3b82f6 !important; stroke: #3b82f6 !important; }
+
+/* === ЕДИНЫЙ МОДУЛЬ ВЫБОРА МЕСЯЦА И ГОДА (my-picker) === */
+.my-picker-wrap { position: relative; display: inline-block; }
+.my-picker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border-strong);
+}
+.my-picker-arrow {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.my-picker-arrow:hover { background: var(--color-surface-default); }
+.my-picker-trigger {
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.my-picker-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  width: 280px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--color-surface-default);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
+.my-picker-year-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+.my-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.my-picker-cell {
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.my-picker-cell:hover { background: var(--color-surface-subtle); }
+.my-picker-cell.active {
+  background: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
+  font-weight: 800;
+}

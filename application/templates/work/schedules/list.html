@@ -1,0 +1,61 @@
+{% extends "work/base_work.html" %}
+
+{% block title %}Графики работ — Рабочая область{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Графики работ (табели)</h1>
+                <p class="text-muted">Учёт рабочего времени, смен, праздников, отпусков и больничных по объектам</p>
+            </div>
+        </div>
+
+        {% if can_schedule %}
+            <form method="post" class="filter-bar">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_schedule">
+                <label class="field-group">Объект
+                    <select name="object_unit_id" class="form-control" required>
+                        <option value="">-- Выберите объект --</option>
+                        {% for obj in objects_list %}
+                            <option value="{{ obj.id }}">{{ obj.department.name }} / {{ obj.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-group">С даты
+                    <input type="date" name="period_start" class="form-control" value="{{ default_start }}" required>
+                </label>
+                <label class="field-group">По дату
+                    <input type="date" name="period_end" class="form-control" value="{{ default_end }}" required>
+                </label>
+                <button type="submit" class="btn btn-primary">
+                    {% include "includes/_ui_icon.html" with name="plus" %} Создать график
+                </button>
+            </form>
+            <hr>
+        {% endif %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Подразделение / Объект</th>
+                        <th>Период</th>
+                        <th>Записей в табеле</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sched in schedules_list %}
+                        {% include "work/includes/_schedule_row.html" %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="4"><em>Графиков работ пока нет.</em></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

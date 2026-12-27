@@ -1,0 +1,12 @@
+{# Навигационное меню Административной области (/manage/) #}
+<nav>
+    <strong>[АДМИНИСТРАТИВНАЯ ОБЛАСТЬ]</strong>
+    <a href="{% url 'manage_dashboard' %}">Сводка</a>
+    {% if "manage_structure" in perms_set %}
+        | <a href="{% url 'manage_organization' %}">Предприятия и подразделения</a>
+    {% endif %}
+    {% if "manage_users" in perms_set %}
+        | <a href="{% url 'manage_users' %}">Пользователи, роли и объекты</a>
+    {% endif %}
+    | <a href="{% url 'work_dashboard' %}">&rarr; Перейти в Рабочую область</a>
+</nav>

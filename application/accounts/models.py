@@ -1,29 +1,47 @@
-"""Пользователь и роли. Только аутентификация и роль — без структуры и скоупа."""
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+
 
 class UserRole(models.TextChoices):
     DIRECTOR = 'director', 'Директор'
     ACCOUNTANT = 'accountant', 'Бухгалтер'
+    HR = 'hr', 'Кадровик'
     DEPARTMENT_HEAD = 'department_head', 'Руководитель подразделения'
     OBJECT_HEAD = 'object_head', 'Руководитель объекта'
     MASTER = 'master', 'Мастер'
     WORKER = 'worker', 'Работник'
 
-class User(AbstractUser):
-    """Кастомный пользователь. Роль хранит только «тип» роли.
 
-    КОНКРЕТНЫЙ СКОУП (какими подразделениями/объектами управляет)
-    хранится в access.Assignment, а не здесь.
-    """
-    role = models.CharField(
-        'роль', max_length=32, choices=UserRole.choices,
-        default=UserRole.WORKER, db_index=True,
+class User(AbstractUser):
+    roles = models.JSONField(
+        'Роли',
+        default=list,
+        blank=True,
+        help_text='Список кодов ролей пользователя (например, ["department_head", "hr"])',
     )
 
     class Meta:
-        verbose_name = 'пользователь'
-        verbose_name_plural = 'пользователи'
+        verbose_name = 'Пользователь'
+        verbose_name_plural = 'Пользователи'
+
+    @property
+    def active_roles(self) -> list[str]:
+        if isinstance(self.roles, list) and self.roles:
+            return self.roles
+        return [UserRole.WORKER]
+
+    def has_role(self, role: str) -> bool:
+        return role in self.active_roles
+
+    def get_roles_display(self) -> str:
+        labels = dict(UserRole.choices)
+        return ', '.join(labels.get(r, r) for r in self.active_roles)
+
+    @property
+    def can_access_manage(self) -> bool:
+        return self.is_superuser or self.has_role(UserRole.DIRECTOR)
 
     def __str__(self):
-        return f'{self.get_full_name() or self.username} ({self.get_role_display()})'
+        full = self.get_full_name()
+        roles_str = self.get_roles_display()
+        return f'{full} ({roles_str})' if full else f'{self.username} ({roles_str})'

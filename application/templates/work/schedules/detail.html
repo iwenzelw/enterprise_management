@@ -1,0 +1,82 @@
+{% extends "work/base_work.html" %}
+
+{% block title %}Табель: {{ schedule.object_unit.name }}{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <p><a href="{% url 'work_schedules' %}" class="btn btn-secondary btn-sm">&larr; Назад к списку графиков</a></p>
+                <h1>Табель: {{ schedule.object_unit.department.name }} / {{ schedule.object_unit.name }}</h1>
+                <p class="text-muted">
+                    Период: <strong>{{ schedule.period_start|date:"d.m.Y" }} — {{ schedule.period_end|date:"d.m.Y" }}</strong> |
+                    Всего отработано: <strong>{{ total_hours }} ч.</strong>
+                </p>
+            </div>
+        </div>
+
+        {% if can_schedule %}
+            {% if object_employees %}
+                <form method="post" class="filter-bar">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_entry">
+                    <label class="field-group">Сотрудник объекта
+                        <select name="employee_id" class="form-control" required>
+                            <option value="">-- Выберите сотрудника --</option>
+                            {% for emp in object_employees %}
+                                <option value="{{ emp.id }}">{{ emp.full_name }}{% if emp.position %} ({{ emp.position }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="field-group">Дата
+                        <input type="date" name="date" class="form-control" value="{{ default_date }}" min="{{ schedule.period_start|date:'Y-m-d' }}" max="{{ schedule.period_end|date:'Y-m-d' }}" required>
+                    </label>
+                    <label class="field-group">Отметка / Смена
+                        <select name="shift" class="form-control">
+                            {% for code, label in shift_choices %}
+                                <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="field-group">Часы
+                        <input type="number" name="hours" class="form-control" step="0.5" min="0" max="24" value="8" required>
+                    </label>
+                    <label class="field-group">Примечание
+                        <input type="text" name="note" class="form-control" maxlength="255">
+                    </label>
+                    <button type="submit" class="btn btn-primary">Сохранить отметку</button>
+                </form>
+            {% else %}
+                <p><em>За этим объектом пока не закреплено ни одного сотрудника. Назначьте сотрудников в разделе <a href="{% url 'work_employees' %}">Сотрудники</a>.</em></p>
+            {% endif %}
+            <hr>
+        {% endif %}
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Сотрудник</th>
+                        <th>Должность</th>
+                        <th>Отметка / Смена</th>
+                        <th>Часы</th>
+                        <th>Примечание</th>
+                        {% if can_schedule %}
+                            <th>Действия</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                        {% include "work/includes/_work_entry_row.html" %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="7"><em>В этом графике пока нет ни одной отметки.</em></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

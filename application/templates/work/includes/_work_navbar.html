@@ -1,0 +1,17 @@
+{# Навигационное меню Рабочей области (/work/) #}
+<nav>
+    <strong>[РАБОЧАЯ ОБЛАСТЬ]</strong>
+    <a href="{% url 'work_dashboard' %}">Сводка</a>
+    {% if "schedule" in perms_set or "view_all" in perms_set %}
+        | <a href="{% url 'work_schedules' %}">Графики и табель</a>
+    {% endif %}
+    {% if "manage_employees" in perms_set or "view_all" in perms_set or "schedule" in perms_set %}
+        | <a href="{% url 'work_employees' %}">Сотрудники</a>
+    {% endif %}
+    {% if "set_rates" in perms_set or "payout" in perms_set or "petty_cash" in perms_set or "view_all" in perms_set %}
+        | <a href="{% url 'work_finance' %}">Финансы</a>
+    {% endif %}
+    {% if user.can_access_manage or "manage_structure" in perms_set or "manage_users" in perms_set %}
+        | <a href="{% url 'manage_dashboard' %}">&rarr; Перейти в Административную область</a>
+    {% endif %}
+</nav>

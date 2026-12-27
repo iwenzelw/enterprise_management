@@ -1,72 +1,91 @@
-"""Атомарные permissions и RBAC-проверка.
-
-Правило: нигде в проекте не пишем `if user.role == 'director'`.
-Используем `has_permission(user, Permission.X)` или DRF-классы ниже.
-"""
+from enum import Enum
 from rest_framework.permissions import BasePermission
+from accounts.models import UserRole
 
-class Permission:
-    """Атомарные разрешения."""
-    MANAGE_STRUCTURE = 'manage_structure'   # создание/изменение подразделений/объектов
-    MANAGE_USERS = 'manage_users'           # управление пользователями/ролями
-    SET_RATES = 'set_rates'                 # задавать/менять ставки и начисления
-    PAYOUT = 'payout'                       # проводить выплаты
-    PETTY_CASH = 'petty_cash'               # выдавать подотчёт
-    SCHEDULE = 'schedule'                   # формировать график (смены/часы)
-    VIEW_ALL = 'view_all'                   # видеть всё (директор, бухгалтер)
 
-ROLE_PERMISSIONS = {
-    'director': {
-        Permission.MANAGE_STRUCTURE,
-        Permission.MANAGE_USERS,
+class Permission(str, Enum):
+    MANAGE_STRUCTURE = 'manage_structure'
+    MANAGE_USERS = 'manage_users'
+    MANAGE_EMPLOYEES = 'manage_employees'
+    SET_RATES = 'set_rates'
+    PAYOUT = 'payout'
+    PETTY_CASH = 'petty_cash'
+    SCHEDULE = 'schedule'
+    VIEW_ALL = 'view_all'
+
+
+ROLE_PERMISSIONS: dict[str, set[Permission]] = {
+    UserRole.DIRECTOR: set(Permission),
+    UserRole.ACCOUNTANT: {
         Permission.SET_RATES,
-        Permission.SCHEDULE,
-        Permission.VIEW_ALL,
-    },
-    'accountant': {
         Permission.PAYOUT,
         Permission.PETTY_CASH,
         Permission.VIEW_ALL,
     },
-    'department_head': {Permission.SCHEDULE},
-    'object_head': {Permission.SCHEDULE},
-    'master': {Permission.SCHEDULE},
-    'worker': set(),
+    UserRole.HR: {
+        Permission.MANAGE_EMPLOYEES,
+        Permission.VIEW_ALL,
+    },
+    UserRole.DEPARTMENT_HEAD: {
+        Permission.SCHEDULE,
+    },
+    UserRole.OBJECT_HEAD: {
+        Permission.SCHEDULE,
+    },
+    UserRole.MASTER: {
+        Permission.SCHEDULE,
+    },
+    UserRole.WORKER: set(),
 }
 
-def user_permissions(user):
+
+def user_permissions(user) -> set[Permission]:
     if not user or not user.is_authenticated:
         return set()
-    if getattr(user, 'is_superuser', False):
-        return set(ROLE_PERMISSIONS['director'])
-    return ROLE_PERMISSIONS.get(getattr(user, 'role', None), set())
+    if user.is_superuser:
+        return set(Permission)
+    perms: set[Permission] = set()
+    for role in user.active_roles:
+        perms |= ROLE_PERMISSIONS.get(role, set())
+    return perms
 
-def has_permission(user, permission):
-    return permission in user_permissions(user)
 
-# --- DRF-классы ---
+def has_permission(user, perm: Permission) -> bool:
+    return perm in user_permissions(user)
 
-class HasPermission(BasePermission):
-    """Базовый класс: подкласс обязан указать required_permission."""
-    required_permission = None
 
-    def has_permission(self, request, view):
+class HasAppPermission(BasePermission):
+    required_permission: Permission | None = None
+
+    def has_permission(self, request, view) -> bool:
+        if self.required_permission is None:
+            return bool(request.user and request.user.is_authenticated)
         return has_permission(request.user, self.required_permission)
 
-class CanManageStructure(HasPermission):
+
+class CanManageStructure(HasAppPermission):
     required_permission = Permission.MANAGE_STRUCTURE
 
-class CanManageUsers(HasPermission):
+
+class CanManageUsers(HasAppPermission):
     required_permission = Permission.MANAGE_USERS
 
-class CanSetRates(HasPermission):
+
+class CanManageEmployees(HasAppPermission):
+    required_permission = Permission.MANAGE_EMPLOYEES
+
+
+class CanSetRates(HasAppPermission):
     required_permission = Permission.SET_RATES
 
-class CanPayout(HasPermission):
+
+class CanPayout(HasAppPermission):
     required_permission = Permission.PAYOUT
 
-class CanPettyCash(HasPermission):
+
+class CanPettyCash(HasAppPermission):
     required_permission = Permission.PETTY_CASH
 
-class CanSchedule(HasPermission):
+
+class CanSchedule(HasAppPermission):
     required_permission = Permission.SCHEDULE

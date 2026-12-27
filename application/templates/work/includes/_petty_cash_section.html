@@ -1,0 +1,82 @@
+{# Карточка подотчётных средств: выдача денег и приём отчётов с датами #}
+<section class="container-card">
+    <h2>3. Подотчётные средства и отчёты</h2>
+
+    {% if can_petty_cash %}
+        <form method="post" class="filter-bar">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="issue_petty_cash">
+            <label class="field-group">Сотрудник
+                <select name="employee_id" class="form-control" required>
+                    <option value="">-- Выберите сотрудника --</option>
+                    {% for emp in employees_list %}
+                        <option value="{{ emp.id }}">{{ emp.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="field-group">Сумма (руб.)
+                <input type="number" name="amount" class="form-control" step="0.01" min="0.01" max="99999999" required>
+            </label>
+            <label class="field-group">Дата выдачи
+                <input type="date" name="issued_at" class="form-control" value="{{ today_iso }}" required>
+            </label>
+            <label class="field-group">Назначение
+                <input type="text" name="report" class="form-control" maxlength="500" placeholder="На материалы / ГСМ">
+            </label>
+            <button type="submit" class="btn btn-primary">Выдать в подотчёт</button>
+        </form>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Дата выдачи</th>
+                    <th>Сотрудник</th>
+                    <th>Выдано</th>
+                    <th>Отчитался (дата и сумма)</th>
+                    <th>Остаток / Перерасход</th>
+                    <th>Назначение / Отчёт</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pc in petty_cash_list %}
+                    <tr>
+                        <td>{{ pc.issued_at|date:"d.m.Y"|default:"—" }}</td>
+                        <td><strong>{{ pc.employee.full_name }}</strong></td>
+                        <td>{{ pc.amount }} руб.</td>
+                        <td>
+                            {% if pc.is_closed %}
+                                <strong>{{ pc.reported_at|date:"d.m.Y" }}</strong> — {{ pc.spent_amount }} руб.
+                            {% elif can_petty_cash %}
+                                <form method="post" class="inline-actions">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="close_petty_cash">
+                                    <input type="hidden" name="petty_cash_id" value="{{ pc.id }}">
+                                    <input type="number" name="spent_amount" class="form-control form-control-sm" step="0.01" min="0" max="99999999" value="{{ pc.amount }}" required>
+                                    <input type="date" name="reported_at" class="form-control form-control-sm" value="{{ today_iso }}" required>
+                                    <input type="text" name="report" class="form-control form-control-sm" maxlength="500" placeholder="По чекам №...">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Принять отчёт</button>
+                                </form>
+                            {% else %}
+                                <em class="text-muted">Ожидается отчёт</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if pc.is_closed %}
+                                <strong>{{ pc.unspent_balance }} руб.</strong>
+                            {% else %}
+                                <em class="text-muted">Не закрыт</em>
+                            {% endif %}
+                        </td>
+                        <td>{{ pc.report|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6"><em>Записей по подотчёту пока нет.</em></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

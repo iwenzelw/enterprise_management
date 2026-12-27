@@ -1,0 +1,75 @@
+{# Карточка одного пользователя с редактированием множественных ролей и привязки объектов #}
+<article class="container-card section-spacer">
+    <div class="doc-header">
+        <div>
+            <h3>
+                {{ u.username }}
+                {% if u.get_full_name %} — {{ u.get_full_name }}{% endif %}
+                {% if u.is_superuser %}<small class="text-muted">[Администратор]</small>{% endif %}
+            </h3>
+        </div>
+    </div>
+
+    <form method="post" class="filter-bar">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_roles">
+        <input type="hidden" name="user_id" value="{{ u.id }}">
+        <div class="inline-actions">
+            <strong>Роли:</strong>
+            {% for code, label in role_choices %}
+                <label class="inline-actions">
+                    <input type="checkbox" name="roles" value="{{ code }}" {% if code in u.active_roles %}checked{% endif %}>
+                    <span>{{ label }}</span>
+                </label>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Сохранить роли</button>
+    </form>
+
+    <hr>
+
+    <div>
+        <strong>Назначенные подразделения и объекты (область видимости):</strong>
+        <ul>
+            {% for a in u.assignments.all %}
+                <li class="inline-actions">
+                    {% if a.department %}
+                        <span>Подразделение: <strong>{{ a.department.company.name }} / {{ a.department.name }}</strong></span>
+                    {% elif a.object_unit %}
+                        <span>Объект: <strong>{{ a.object_unit.department.name }} / {{ a.object_unit.name }}</strong></span>
+                    {% endif %}
+                    <form method="post" class="inline-actions">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove_assignment">
+                        <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Убрать</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li><em class="text-muted">Индивидуальных привязок нет (Директор, Бухгалтер и Кадровик видят все объекты автоматически).</em></li>
+            {% endfor %}
+        </ul>
+
+        <form method="post" class="filter-bar">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_assignment">
+            <input type="hidden" name="user_id" value="{{ u.id }}">
+            <label class="field-group">Добавить доступ к подразделению или объекту
+                <select name="scope_target" class="form-control" required>
+                    <option value="">-- Выберите --</option>
+                    <optgroup label="Подразделения целиком">
+                        {% for d in departments %}
+                            <option value="dept:{{ d.id }}">{{ d.company.name }} / {{ d.name }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    <optgroup label="Отдельные объекты">
+                        {% for o in objects %}
+                            <option value="obj:{{ o.id }}">{{ o.department.name }} / {{ o.name }}</option>
+                        {% endfor %}
+                    </optgroup>
+                </select>
+            </label>
+            <button type="submit" class="btn btn-secondary">Назначить</button>
+        </form>
+    </div>
+</article>

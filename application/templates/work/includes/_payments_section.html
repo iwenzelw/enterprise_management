@@ -1,0 +1,102 @@
+{# Карточка расчётных ведомостей с переносом долга, премиями, удержаниями и выплатами по датам #}
+<section class="container-card">
+    <h2>2. Расчётные ведомости, авансы и выплаты</h2>
+
+    {% if can_set_rates %}
+        <form method="post" class="filter-bar">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="accrue_payment">
+            <label class="field-group">Сотрудник
+                <select name="employee_id" class="form-control" required>
+                    <option value="">-- Выберите сотрудника --</option>
+                    {% for emp in employees_list %}
+                        <option value="{{ emp.id }}">{{ emp.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="field-group">С даты
+                <input type="date" name="period_start" class="form-control" value="{{ default_start }}" required>
+            </label>
+            <label class="field-group">По дату
+                <input type="date" name="period_end" class="form-control" value="{{ default_end }}" required>
+            </label>
+            <label class="field-group">Премия (руб.)
+                <input type="number" name="bonus" class="form-control" step="0.01" min="0" max="99999999" value="0">
+            </label>
+            <label class="field-group">Удержание (руб.)
+                <input type="number" name="deduction" class="form-control" step="0.01" min="0" max="99999999" value="0">
+            </label>
+            <label class="field-group">Примечание
+                <input type="text" name="comment" class="form-control" maxlength="255">
+            </label>
+            <button type="submit" class="btn btn-primary">Рассчитать / обновить</button>
+        </form>
+    {% endif %}
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Период</th>
+                    <th>Сотрудник</th>
+                    <th>Долг с прошл. мес.</th>
+                    <th>По табелю</th>
+                    <th>Премия / Удерж.</th>
+                    <th>Всего к выплате</th>
+                    <th>Проведённые выплаты (даты и суммы)</th>
+                    <th>Остаток долга</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payments_list %}
+                    <tr>
+                        <td>{{ p.period_start|date:"d.m.Y" }} — {{ p.period_end|date:"d.m.Y" }}</td>
+                        <td>
+                            <strong>{{ p.employee.full_name }}</strong>
+                            {% if p.comment %}<br><small class="text-muted">{{ p.comment }}</small>{% endif %}
+                        </td>
+                        <td>{{ p.carry_over }} руб.</td>
+                        <td>{{ p.base_amount }} руб.</td>
+                        <td>+{{ p.bonus }} / -{{ p.deduction }} руб.</td>
+                        <td><strong>{{ p.total_payable }} руб.</strong></td>
+                        <td>
+                            <ul>
+                                {% for po in p.payouts.all %}
+                                    <li>
+                                        <strong>{{ po.date|date:"d.m.Y" }}</strong> — {{ po.get_payout_type_display }}:
+                                        <strong>{{ po.amount }} руб.</strong>
+                                        {% if po.comment %}({{ po.comment }}){% endif %}
+                                    </li>
+                                {% empty %}
+                                    <li><em class="text-muted">Выплат ещё не было</em></li>
+                                {% endfor %}
+                            </ul>
+
+                            {% if can_payout %}
+                                <form method="post" class="inline-actions">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="make_payout">
+                                    <input type="hidden" name="payment_id" value="{{ p.id }}">
+                                    <select name="payout_type" class="form-control form-control-sm">
+                                        {% for code, label in payout_types %}
+                                            <option value="{{ code }}">{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="number" name="amount" class="form-control form-control-sm" step="0.01" min="0.01" max="99999999" placeholder="Сумма" required>
+                                    <input type="date" name="date" class="form-control form-control-sm" value="{{ today_iso }}" required>
+                                    <input type="text" name="comment" class="form-control form-control-sm" maxlength="255" placeholder="Комментарий">
+                                    <button type="submit" class="btn btn-primary btn-sm">Выплатить</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ p.balance_due }} руб.</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8"><em>Расчётных ведомостей пока нет.</em></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

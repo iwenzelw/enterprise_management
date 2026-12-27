@@ -1,0 +1,25 @@
+{# Строка одного графика в списке графиков работ #}
+<tr>
+    <td>
+        <a href="{% url 'work_schedule_detail' sched.id %}">
+            <strong>{{ sched.object_unit.department.name }} / {{ sched.object_unit.name }}</strong>
+        </a>
+    </td>
+    <td>{{ sched.period_start|date:"d.m.Y" }} — {{ sched.period_end|date:"d.m.Y" }}</td>
+    <td><strong>{{ sched.entries.count }}</strong></td>
+    <td>
+        <div class="inline-actions">
+            <a href="{% url 'work_schedule_detail' sched.id %}" class="btn btn-primary btn-sm">
+                {% include "includes/_ui_icon.html" with name="calendar" %} Открыть табель
+            </a>
+            {% if can_schedule %}
+                <form method="post" class="inline-actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_schedule">
+                    <input type="hidden" name="schedule_id" value="{{ sched.id }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                </form>
+            {% endif %}
+        </div>
+    </td>
+</tr>

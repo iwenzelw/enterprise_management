@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Управление предприятием{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/saas_ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/org_structure.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block header %}
+        {% include "includes/_navbar.html" %}
+    {% endblock %}
+
+    <main class="main-shell">
+        {% include "includes/_messages.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

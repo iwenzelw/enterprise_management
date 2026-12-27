@@ -1,0 +1,81 @@
+{% extends "work/base_work.html" %}
+
+{% block title %}Сотрудники — Рабочая область{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Сотрудники</h1>
+                <p class="text-muted">Управление штатом, закрепление за объектами и кадровые переводы</p>
+            </div>
+        </div>
+
+        {% if can_manage_employees %}
+            <form method="post" class="filter-bar">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_employee">
+                <label class="field-group">ФИО сотрудника
+                    <input type="text" name="full_name" class="form-control" placeholder="Иванов Иван Иванович" required>
+                </label>
+                <label class="field-group">Должность
+                    <input type="text" name="position" class="form-control" placeholder="Мастер / Разнорабочий">
+                </label>
+                <label class="field-group">Объект
+                    <select name="object_unit_id" class="form-control">
+                        <option value="">-- Без привязки к объекту --</option>
+                        {% for obj in objects_list %}
+                            <option value="{{ obj.id }}">{{ obj.department.name }} / {{ obj.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit" class="btn btn-primary">
+                    {% include "includes/_ui_icon.html" with name="user_plus" %} Принять в штат
+                </button>
+            </form>
+            <hr>
+        {% endif %}
+
+        <form method="get" class="filter-bar">
+            <label class="field-group">Фильтр по объекту
+                <select name="object_id" class="form-control">
+                    <option value="">Все доступные объекты</option>
+                    {% for obj in objects_list %}
+                        <option value="{{ obj.id }}" {% if selected_object_id == obj.id|stringformat:"s" %}selected{% endif %}>
+                            {{ obj.department.name }} / {{ obj.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-secondary">Показать</button>
+            {% if selected_object_id %}
+                <a href="{% url 'work_employees' %}" class="btn btn-secondary">Сбросить</a>
+            {% endif %}
+        </form>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Подразделение / Объект</th>
+                        <th>Учётная запись</th>
+                        {% if can_manage_employees %}
+                            <th>Действия</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees_list %}
+                        {% include "work/includes/_employee_row.html" %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="5"><em>Сотрудников по выбранным условиям пока нет.</em></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

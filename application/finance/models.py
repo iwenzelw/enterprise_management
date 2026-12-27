@@ -1,68 +1,176 @@
-"""Финансы: ставки, начисления, выплаты, подотчёт."""
+"""Модели финансового учёта: ставки, расчётные ведомости с переносом долга, выплаты с датами и подотчёт."""
+
+from decimal import Decimal
 from django.conf import settings
 from django.db import models
+from core.models import AuditMixin, TimeStampedModel
 
-from core.models import TimeStampedModel
+class PaymentRate(TimeStampedModel, AuditMixin):
+    """Почасовая или дневная ставка (на объект или индивидуально на сотрудника)."""
 
-class PaymentRate(TimeStampedModel):
-    """Ставка. Может быть привязана к объекту/сотруднику (задаёт директор)."""
     class ScopeType(models.TextChoices):
         OBJECT_UNIT = 'object_unit', 'Объект'
         EMPLOYEE = 'employee', 'Сотрудник'
 
-    scope_type = models.CharField(max_length=16, choices=ScopeType.choices)
-    scope_id = models.PositiveBigIntegerField()
-    rate = models.DecimalField('ставка', max_digits=12, decimal_places=2)
-    valid_from = models.DateField(null=True, blank=True)
-    valid_to = models.DateField(null=True, blank=True)
+    scope_type = models.CharField('Тип привязки', max_length=16, choices=ScopeType.choices)
+    scope_id = models.PositiveBigIntegerField('ID объекта или сотрудника')
+    rate = models.DecimalField('Ставка (руб./час)', max_digits=12, decimal_places=2)
+    valid_from = models.DateField('Действует с', null=True, blank=True)
+    valid_to = models.DateField('Действует по', null=True, blank=True)
 
     class Meta:
-        verbose_name = 'ставка'
-        verbose_name_plural = 'ставки'
+        verbose_name = 'Ставка'
+        verbose_name_plural = 'Ставки'
 
-class Payment(TimeStampedModel):
-    """Начисление оплаты сотруднику (создаёт директор)."""
+    def __str__(self):
+        return f'{self.get_scope_type_display()} #{self.scope_id}: {self.rate} руб.'
+
+class Payment(TimeStampedModel, AuditMixin):
+    """Расчётная ведомость сотрудника за период с учётом долга с прошлых месяцев, премий и удержаний."""
+
     employee = models.ForeignKey(
-        'employees.Employee', on_delete=models.PROTECT, related_name='payments',
+        'employees.Employee',
+        on_delete=models.PROTECT,
+        related_name='payments',
+        verbose_name='Сотрудник',
     )
     rate = models.ForeignKey(
-        PaymentRate, on_delete=models.PROTECT, related_name='payments',
+        PaymentRate,
+        on_delete=models.PROTECT,
+        related_name='payments',
+        verbose_name='Применённая ставка',
     )
-    period_start = models.DateField()
-    period_end = models.DateField()
-    amount = models.DecimalField('сумма', max_digits=12, decimal_places=2, default=0)
+    period_start = models.DateField('Начало периода')
+    period_end = models.DateField('Конец периода')
+
+    carry_over = models.DecimalField(
+        'Долг / переплата с прошлых периодов',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    base_amount = models.DecimalField(
+        'Начислено по табелю',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    bonus = models.DecimalField(
+        'Премия / доплата',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    deduction = models.DecimalField(
+        'Удержания / штрафы',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    amount = models.DecimalField(
+        'Итого начислено за период',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    comment = models.CharField('Примечание к расчёту', max_length=255, blank=True, default='')
 
     class Meta:
-        verbose_name = 'начисление'
-        verbose_name_plural = 'начисления'
+        verbose_name = 'Начисление (ведомость)'
+        verbose_name_plural = 'Начисления (ведомости)'
+        unique_together = ('employee', 'period_start', 'period_end')
 
-class Payout(TimeStampedModel):
-    """Фактическая выплата (проводит бухгалтер)."""
+    @property
+    def total_payable(self) -> Decimal:
+        """Всего к выплате с учётом переходящего долга с прошлого месяца."""
+        return self.carry_over + self.amount
+
+    @property
+    def paid_amount(self) -> Decimal:
+        """Сумма всех проведённых выплат (авансов и зарплаты) по этой ведомости."""
+        return sum((p.amount for p in self.payouts.all()), Decimal('0.00'))
+
+    @property
+    def balance_due(self) -> Decimal:
+        """Остаток долга к выдаче на конец периода (перейдёт в следующий месяц, если не 0)."""
+        return self.total_payable - self.paid_amount
+
+    def __str__(self):
+        return f'{self.employee} ({self.period_start} — {self.period_end}): {self.total_payable} руб.'
+
+class Payout(TimeStampedModel, AuditMixin):
+    """Фактическая выплата по ведомости с точной датой (аванс, зарплата, межрасчёт)."""
+
+    class PayoutType(models.TextChoices):
+        ADVANCE = 'advance', 'Аванс'
+        SALARY = 'salary', 'Зарплата (остаток)'
+        BONUS = 'bonus', 'Премия / межрасчёт'
+
     payment = models.ForeignKey(
-        Payment, on_delete=models.PROTECT, related_name='payouts',
+        Payment,
+        on_delete=models.PROTECT,
+        related_name='payouts',
+        verbose_name='Ведомость начисления',
     )
-    date = models.DateField()
+    payout_type = models.CharField(
+        'Вид выплаты',
+        max_length=16,
+        choices=PayoutType.choices,
+        default=PayoutType.SALARY,
+    )
+    amount = models.DecimalField('Сумма выплаты', max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    date = models.DateField('Дата выплаты')
     accountant = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='payouts',
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='payouts',
+        verbose_name='Кто выплатил',
     )
-    comment = models.CharField(max_length=255, blank=True)
+    comment = models.CharField('Комментарий', max_length=255, blank=True, default='')
 
     class Meta:
-        verbose_name = 'выплата'
-        verbose_name_plural = 'выплаты'
+        verbose_name = 'Выплата'
+        verbose_name_plural = 'Выплаты'
+        ordering = ['date', 'id']
 
-class PettyCash(TimeStampedModel):
-    """Подотчётные/отчётные деньги (выдаёт бухгалтер)."""
+    def __str__(self):
+        return f'{self.get_payout_type_display()} {self.amount} руб. от {self.date}'
+
+class PettyCash(TimeStampedModel, AuditMixin):
+    """Подотчётные средства: дата выдачи, сумма, дата отчёта, израсходованная сумма и остаток."""
+
     employee = models.ForeignKey(
-        'employees.Employee', on_delete=models.PROTECT, related_name='petty_cash',
+        'employees.Employee',
+        on_delete=models.PROTECT,
+        related_name='petty_cash',
+        verbose_name='Сотрудник',
     )
-    amount = models.DecimalField('сумма', max_digits=12, decimal_places=2)
-    report = models.TextField('отчёт', blank=True)
+    amount = models.DecimalField('Выдано (руб.)', max_digits=12, decimal_places=2)
+    issued_at = models.DateField('Дата выдачи', null=True, blank=True)
+    spent_amount = models.DecimalField(
+        'Отчитался по чекам (руб.)',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    reported_at = models.DateField('Дата сдачи отчёта', null=True, blank=True)
+    is_closed = models.BooleanField('Отчёт принят / закрыт', default=False)
+    report = models.TextField('Содержание отчёта', blank=True, default='')
     accountant = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='petty_cash',
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='petty_cash',
+        verbose_name='Выдал бухгалтер',
     )
-    issued_at = models.DateField(null=True, blank=True)
 
     class Meta:
-        verbose_name = 'подотчёт'
-        verbose_name_plural = 'подотчёт'
+        verbose_name = 'Подотчёт'
+        verbose_name_plural = 'Подотчёт'
+
+    @property
+    def unspent_balance(self) -> Decimal:
+        """Остаток подотчётных средств (положительный — должен вернуть, отрицательный — перерасход)."""
+        return self.amount - self.spent_amount
+
+    def __str__(self):
+        return f'Подотчёт {self.employee}: {self.amount} руб. от {self.issued_at}'

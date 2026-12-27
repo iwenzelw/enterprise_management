@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+    <div class="auth-wrapper">
+        <section class="container-card auth-card">
+            <div class="doc-header">
+                <h1>Вход в систему</h1>
+                <p class="text-muted">Введите учётные данные для доступа к рабочему месту</p>
+            </div>
+            <form method="post" class="stack-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Войти</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,195 @@
+"""Контроллер финансового раздела Рабочей области (/work/finance/)."""
+
+from datetime import date
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.shortcuts import get_object_or_404, redirect
+from django.views.generic import TemplateView
+
+from access.permissions import Permission, has_permission
+from access.scoping import scope_employees, scope_objects
+from finance.models import Payment, PaymentRate, Payout, PettyCash
+from finance.services import (
+    close_petty_cash_report,
+    issue_petty_cash,
+    make_payout,
+    recalculate_employee_period,
+    set_rate,
+)
+
+class WorkFinanceView(LoginRequiredMixin, TemplateView):
+    """Экран ставок, расчётных ведомостей (с переносом долга), выплат и подотчёта."""
+
+    template_name = 'work/finance/index.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        """Проверяем, есть ли у пользователя доступ к финансовому разделу."""
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
+        # Доступ разрешён при наличии любого финансового права или права полного просмотра (VIEW_ALL)
+        can_view = any(
+            has_permission(request.user, p)
+            for p in (Permission.SET_RATES, Permission.PAYOUT, Permission.PETTY_CASH, Permission.VIEW_ALL)
+        )
+        if not can_view:
+            messages.error(request, 'У вас нет доступа к финансовому разделу.')
+            return redirect('work_dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        """Собираем ставки, начисления, выплаты и подотчёт строго в области видимости пользователя."""
+        ctx = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        # Получаем сотрудников и объекты с учётом прав доступа (scoping)
+        employees_qs = scope_employees(user).select_related('object_unit__department').order_by('full_name')
+        objects_qs = scope_objects(user).select_related('department').order_by('department__name', 'name')
+
+        # Готовим словари для понятного вывода названий объектов и ФИО в таблице ставок
+        obj_map = {o.id: f'{o.department.name} / {o.name}' for o in objects_qs}
+        emp_map = {e.id: e.full_name for e in employees_qs}
+
+        rates = list(PaymentRate.objects.all().order_by('-id'))
+        for r in rates:
+            if r.scope_type == PaymentRate.ScopeType.OBJECT_UNIT:
+                r.target_label = f'Объект: {obj_map.get(r.scope_id, f"ID {r.scope_id}")}'
+            else:
+                r.target_label = f'Сотрудник: {emp_map.get(r.scope_id, f"ID {r.scope_id}")}'
+
+        # Выбираем ведомости и подотчёт только по доступным сотрудникам
+        emp_ids = employees_qs.values_list('id', flat=True)
+        payments = (
+            Payment.objects.filter(employee_id__in=emp_ids)
+            .select_related('employee__object_unit', 'rate')
+            .prefetch_related('payouts__accountant')
+            .order_by('-period_start', 'employee__full_name')
+        )
+        petty_cash_list = (
+            PettyCash.objects.filter(employee_id__in=emp_ids)
+            .select_related('employee', 'accountant')
+            .order_by('-issued_at', '-id')
+        )
+
+        today = date.today()
+        ctx.update({
+            'rates_list': rates,
+            'payments_list': payments,
+            'petty_cash_list': petty_cash_list,
+            'employees_list': employees_qs,
+            'objects_list': objects_qs,
+            'payout_types': Payout.PayoutType.choices,
+            'can_set_rates': has_permission(user, Permission.SET_RATES),
+            'can_payout': has_permission(user, Permission.PAYOUT),
+            'can_petty_cash': has_permission(user, Permission.PETTY_CASH),
+            'default_start': today.replace(day=1).isoformat(),
+            'default_end': today.isoformat(),
+            'today_iso': today.isoformat(),
+        })
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        """Диспетчер POST-действий: передаёт управление нужному обработчику и ловит ошибки валидации."""
+        action = request.POST.get('action')
+        handler = getattr(self, f'_action_{action}', None)
+        if handler:
+            try:
+                handler(request)
+            except (ValidationError, PermissionDenied, ValueError) as exc:
+                messages.error(request, str(exc))
+        return redirect('work_finance')
+
+    def _action_create_rate(self, request):
+        """Обработка формы назначения почасовой ставки на объект или сотрудника."""
+        target = request.POST.get('rate_target', '')
+        valid_from_raw = request.POST.get('valid_from', '').strip()
+        if target.startswith('obj:'):
+            scope_type = PaymentRate.ScopeType.OBJECT_UNIT
+            scope_id = int(target.split(':', 1)[1])
+        elif target.startswith('emp:'):
+            scope_type = PaymentRate.ScopeType.EMPLOYEE
+            scope_id = int(target.split(':', 1)[1])
+        else:
+            raise ValidationError('Выберите объект или сотрудника для назначения ставки.')
+
+        rate_obj = set_rate(
+            request.user,
+            scope_type=scope_type,
+            scope_id=scope_id,
+            rate=request.POST.get('rate'),
+            valid_from=date.fromisoformat(valid_from_raw) if valid_from_raw else None,
+        )
+        messages.success(request, f'Ставка {rate_obj.rate} руб./час сохранена.')
+
+    def _action_accrue_payment(self, request):
+        """Обработка формы расчёта/обновления ведомости за период с премией и удержаниями."""
+        if not has_permission(request.user, Permission.SET_RATES):
+            raise PermissionDenied('Недостаточно прав для формирования начислений.')
+
+        emp = get_object_or_404(scope_employees(request.user), pk=int(request.POST.get('employee_id', 0)))
+        start_raw = request.POST.get('period_start', '').strip()
+        end_raw = request.POST.get('period_end', '').strip()
+        if not (start_raw and end_raw):
+            raise ValidationError('Укажите даты начала и окончания периода.')
+
+        payment = recalculate_employee_period(
+            emp,
+            date.fromisoformat(start_raw),
+            date.fromisoformat(end_raw),
+            actor=request.user,
+            bonus=request.POST.get('bonus', '0'),
+            deduction=request.POST.get('deduction', '0'),
+            comment=request.POST.get('comment', ''),
+        )
+        messages.success(request, f'Ведомость для «{emp.full_name}» обновлена: к выплате {payment.total_payable} руб.')
+
+    def _action_make_payout(self, request):
+        """Обработка формы проведения выплаты (аванс, зарплата, межрасчёт) с указанием даты."""
+        payment = get_object_or_404(Payment, pk=request.POST.get('payment_id'))
+        date_raw = request.POST.get('date', '').strip()
+        if not date_raw:
+            raise ValidationError('Укажите дату выплаты.')
+
+        payout = make_payout(
+            request.user,
+            payment=payment,
+            amount=request.POST.get('amount'),
+            payout_date=date.fromisoformat(date_raw),
+            payout_type=request.POST.get('payout_type', Payout.PayoutType.SALARY),
+            comment=request.POST.get('comment', ''),
+        )
+        messages.success(request, f'{payout.get_payout_type_display()} {payout.amount} руб. от {payout.date} проведён.')
+
+    def _action_issue_petty_cash(self, request):
+        """Обработка формы выдачи подотчётных средств сотруднику."""
+        emp = get_object_or_404(scope_employees(request.user), pk=int(request.POST.get('employee_id', 0)))
+        date_raw = request.POST.get('issued_at', '').strip()
+        if not date_raw:
+            raise ValidationError('Укажите дату выдачи подотчёта.')
+
+        pc = issue_petty_cash(
+            request.user,
+            employee=emp,
+            amount=request.POST.get('amount'),
+            issued_at=date.fromisoformat(date_raw),
+            report=request.POST.get('report', ''),
+        )
+        messages.success(request, f'Выдано в подотчёт {pc.amount} руб. ({emp.full_name}).')
+
+    def _action_close_petty_cash(self, request):
+        """Обработка формы сдачи отчёта по подотчёту (дата отчёта + сумма по чекам)."""
+        pc = get_object_or_404(PettyCash, pk=request.POST.get('petty_cash_id'))
+        date_raw = request.POST.get('reported_at', '').strip()
+        if not date_raw:
+            raise ValidationError('Укажите дату сдачи отчёта.')
+
+        close_petty_cash_report(
+            request.user,
+            petty_cash=pc,
+            spent_amount=request.POST.get('spent_amount', '0'),
+            reported_at=date.fromisoformat(date_raw),
+            report=request.POST.get('report', ''),
+        )
+        messages.success(request, f'Отчёт по подотчёту №{pc.id} принят.')

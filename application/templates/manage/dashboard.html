@@ -1,0 +1,46 @@
+{% extends "manage/base_manage.html" %}
+
+{% block title %}Административная область — Сводка{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Административная область</h1>
+                <p class="text-muted">Управление структурой предприятия, пользователями и правами доступа</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-tile">
+                <span class="stat-label">Предприятий</span>
+                <strong class="stat-value">{{ companies_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Подразделений</span>
+                <strong class="stat-value">{{ departments_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Объектов</span>
+                <strong class="stat-value">{{ objects_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Пользователей</span>
+                <strong class="stat-value">{{ users_count }}</strong>
+            </article>
+        </div>
+
+        <div class="quick-links">
+            {% if "manage_structure" in perms_set %}
+                <a href="{% url 'manage_organization' %}" class="btn btn-primary">
+                    {% include "includes/_ui_icon.html" with name="building" %} Организация и структура
+                </a>
+            {% endif %}
+            {% if "manage_users" in perms_set %}
+                <a href="{% url 'manage_users' %}" class="btn btn-secondary">
+                    {% include "includes/_ui_icon.html" with name="users" %} Пользователи, роли и объекты
+                </a>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

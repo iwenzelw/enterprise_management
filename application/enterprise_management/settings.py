@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'employees',
     'access',
     'scheduling',
+    'web_ui',
     'finance',
 ]
 
@@ -49,13 +50,14 @@ ROOT_URLCONF = 'enterprise_management.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'web_ui.context_processors.ui_permissions',
             ],
         },
     },
@@ -97,3 +99,8 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+
+STATICFILES_DIRS = [BASE_DIR / 'static']

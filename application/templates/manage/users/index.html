@@ -1,0 +1,60 @@
+{% extends "manage/base_manage.html" %}
+
+{% block title %}Пользователи, роли и объекты — Административная область{% endblock %}
+
+{% block content %}
+    <div class="doc-header">
+        <div>
+            <h1>Пользователи, роли и назначение объектов</h1>
+            <p class="text-muted">Гибкая настройка совмещения ролей и привязка подразделений/объектов</p>
+        </div>
+    </div>
+
+    <section class="container-card">
+        <h2>Создать пользователя</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_user">
+            <div class="filter-bar">
+                <label class="field-group">Логин
+                    <input type="text" name="username" class="form-control" maxlength="150" required>
+                </label>
+                <label class="field-group">Пароль
+                    <input type="password" name="password" class="form-control" required>
+                </label>
+                <label class="field-group">Фамилия
+                    <input type="text" name="last_name" class="form-control" maxlength="150">
+                </label>
+                <label class="field-group">Имя
+                    <input type="text" name="first_name" class="form-control" maxlength="150">
+                </label>
+                {% if free_employees %}
+                    <label class="field-group">Привязать к сотруднику
+                        <select name="employee_id" class="form-control">
+                            <option value="">-- Не привязывать --</option>
+                            {% for emp in free_employees %}
+                                <option value="{{ emp.id }}">{{ emp }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+            </div>
+
+            <div class="filter-bar">
+                <strong>Роли (можно отметить несколько):</strong>
+                {% for code, label in role_choices %}
+                    <label class="inline-actions">
+                        <input type="checkbox" name="roles" value="{{ code }}">
+                        <span>{{ label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Создать пользователя</button>
+        </form>
+    </section>
+
+    {% for u in users_list %}
+        {% include "manage/includes/_user_row.html" %}
+    {% endfor %}
+{% endblock %}

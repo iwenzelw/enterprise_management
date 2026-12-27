@@ -1,0 +1,51 @@
+{% extends "work/base_work.html" %}
+
+{% block title %}Рабочая область — Сводка{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Рабочая область</h1>
+                <p class="text-muted">Оперативная сводка в рамках назначенных подразделений и объектов</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-tile">
+                <span class="stat-label">Подразделений</span>
+                <strong class="stat-value">{{ departments_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Объектов</span>
+                <strong class="stat-value">{{ objects_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Сотрудников</span>
+                <strong class="stat-value">{{ employees_count }}</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Графиков (табелей)</span>
+                <strong class="stat-value">{{ schedules_count }}</strong>
+            </article>
+        </div>
+
+        <div class="quick-links">
+            {% if "schedule" in perms_set or "view_all" in perms_set %}
+                <a href="{% url 'work_schedules' %}" class="btn btn-primary">
+                    {% include "includes/_ui_icon.html" with name="calendar" %} Перейти в Табель (Т-13)
+                </a>
+            {% endif %}
+            {% if "manage_employees" in perms_set or "view_all" in perms_set or "schedule" in perms_set %}
+                <a href="{% url 'work_employees' %}" class="btn btn-secondary">
+                    {% include "includes/_ui_icon.html" with name="users" %} Сотрудники
+                </a>
+            {% endif %}
+            {% if "set_rates" in perms_set or "payout" in perms_set or "petty_cash" in perms_set or "view_all" in perms_set %}
+                <a href="{% url 'work_finance' %}" class="btn btn-secondary">
+                    {% include "includes/_ui_icon.html" with name="wallet" %} Выплаты ЗП
+                </a>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
