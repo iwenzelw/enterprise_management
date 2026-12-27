@@ -1,54 +1,35 @@
 {% extends "work/base_work.html" %}
+{% load static %}
 
 {% block title %}Сотрудники — Рабочая область{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/tabel_t13.css' %}?v=11">
+{% endblock %}
 
 {% block content %}
     <section class="container-card">
         <div class="doc-header">
             <div>
                 <h1>Сотрудники</h1>
-                <p class="text-muted">Управление штатом, закрепление за объектами и кадровые переводы</p>
+                <p class="text-muted">Оперативный справочник персонала в рамках доступных подразделений и объектов</p>
             </div>
         </div>
 
-        {% if can_manage_employees %}
-            <form method="post" class="filter-bar">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="create_employee">
-                <label class="field-group">ФИО сотрудника
-                    <input type="text" name="full_name" class="form-control" placeholder="Иванов Иван Иванович" required>
-                </label>
-                <label class="field-group">Должность
-                    <input type="text" name="position" class="form-control" placeholder="Мастер / Разнорабочий">
-                </label>
-                <label class="field-group">Объект
-                    <select name="object_unit_id" class="form-control">
-                        <option value="">-- Без привязки к объекту --</option>
-                        {% for obj in objects_list %}
-                            <option value="{{ obj.id }}">{{ obj.department.name }} / {{ obj.name }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
-                <button type="submit" class="btn btn-primary">
-                    {% include "includes/_ui_icon.html" with name="user_plus" %} Принять в штат
-                </button>
-            </form>
-            <hr>
-        {% endif %}
-
         <form method="get" class="filter-bar">
-            <label class="field-group">Фильтр по объекту
-                <select name="object_id" class="form-control">
-                    <option value="">Все доступные объекты</option>
-                    {% for obj in objects_list %}
-                        <option value="{{ obj.id }}" {% if selected_object_id == obj.id|stringformat:"s" %}selected{% endif %}>
-                            {{ obj.department.name }} / {{ obj.name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </label>
-            <button type="submit" class="btn btn-secondary">Показать</button>
-            {% if selected_object_id %}
+            <input type="text" name="q" class="form-control" value="{{ search_query }}" placeholder="Поиск по ФИО или таб. №...">
+
+            <select name="object_id" class="form-control" aria-label="Объект">
+                <option value="">Все доступные объекты</option>
+                {% for obj in objects_list %}
+                    <option value="{{ obj.id }}" {% if selected_object_id == obj.id|stringformat:"s" %}selected{% endif %}>
+                        {{ obj.department.name }} / {{ obj.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-primary">Показать</button>
+            {% if selected_object_id or search_query %}
                 <a href="{% url 'work_employees' %}" class="btn btn-secondary">Сбросить</a>
             {% endif %}
         </form>
@@ -57,13 +38,12 @@
             <table class="data-table">
                 <thead>
                     <tr>
+                        <th>Таб. №</th>
                         <th>ФИО</th>
                         <th>Должность</th>
+                        <th>Статус</th>
                         <th>Подразделение / Объект</th>
                         <th>Учётная запись</th>
-                        {% if can_manage_employees %}
-                            <th>Действия</th>
-                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -71,7 +51,7 @@
                         {% include "work/includes/_employee_row.html" %}
                     {% empty %}
                         <tr>
-                            <td colspan="5"><em>Сотрудников по выбранным условиям пока нет.</em></td>
+                            <td colspan="6"><em>Сотрудников по выбранным условиям не найдено.</em></td>
                         </tr>
                     {% endfor %}
                 </tbody>

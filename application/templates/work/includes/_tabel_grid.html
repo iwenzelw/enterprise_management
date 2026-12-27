@@ -1,0 +1,109 @@
+{% load ui_badges %}
+{# Компактная матрица табеля Т-13 с закреплёнными левыми колонками (№ | Сотрудник | Таб. №) #}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="year" value="{{ year }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="hidden" name="department_id" value="{{ selected_dept_id }}">
+    <input type="hidden" name="object_id" value="{{ selected_obj_id }}">
+
+    <div class="t13-toolbar no-print">
+        <div class="inline-actions">
+            <input type="text" id="t13LiveSearch" class="form-control t13-search-input" placeholder="Поиск по ФИО или таб. №...">
+            <span class="user-badge">{{ rows|length }} чел.</span>
+        </div>
+
+        {% if can_schedule %}
+            <div class="inline-actions">
+                <button type="submit" name="action" value="fill_schedule" class="btn btn-secondary btn-sm">
+                    Заполнить по графику
+                </button>
+                <button type="submit" name="action" value="clear_tabel" class="btn btn-danger btn-sm">
+                    Очистить табель
+                </button>
+                <button type="submit" name="action" value="save_tabel" class="btn btn-primary btn-sm">
+                    Сохранить табель
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="t13-wrap">
+        <table class="t13-table">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="t13-col-num">№</th>
+                    <th rowspan="2" class="t13-emp-col">Сотрудник</th>
+                    <th rowspan="2" class="t13-col-tab">Таб. №</th>
+                    <th colspan="{{ days_header|length }}">Отметки о явках и неявках по числам месяца</th>
+                    <th colspan="2">Итого</th>
+                </tr>
+                <tr>
+                    {% for d in days_header %}
+                        <th class="{% if d.is_weekend or d.is_holiday %}is-weekend{% endif %}" title="{{ d.title }}">
+                            {{ d.num }}
+                        </th>
+                    {% endfor %}
+                    <th>Дни / Ч.</th>
+                    <th>Начислено</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr
+                        data-emp-row
+                        data-search="{{ row.employee.full_name|lower }} {{ row.employee.tabel_number|lower }}"
+                        data-rate-type="{{ row.rate_type }}"
+                        data-rate-value="{{ row.rate_value }}"
+                        data-workdays-norm="{{ workdays_norm }}"
+                    >
+                        <td class="t13-col-num"><span class="t13-num-badge">{{ row.index }}</span></td>
+                        <td class="t13-emp-col">
+                            <span class="t13-emp-title" title="{{ row.employee.full_name }}">
+                                {% employee_role_icon row.employee %}{{ row.employee.full_name }}
+                            </span>
+                            <span class="t13-emp-sub">
+                                <span>{{ row.employee.position|default:"Сотрудник" }}</span>
+                                <span class="status-pill is-{{ row.employee.status }}">
+                                    {{ row.employee.get_status_display }}
+                                </span>
+                            </span>
+                        </td>
+                        <td class="t13-col-tab"><strong>{{ row.employee.tabel_number|default:"—" }}</strong></td>
+
+                        {% for c in row.cells %}
+                            <td class="{% if c.is_weekend %}is-weekend{% endif %}">
+                                <input
+                                    type="text"
+                                    name="cell_{{ row.employee.id }}_{{ c.day }}"
+                                    value="{{ c.value }}"
+                                    maxlength="4"
+                                    class="t13-cell"
+                                    {% if not can_schedule %}readonly{% endif %}
+                                >
+                            </td>
+                        {% endfor %}
+
+                        <td class="t13-total-col">
+                            <div data-role="row-days">{{ row.work_days }} д.</div>
+                            <small class="text-muted" data-role="row-hours">{{ row.total_hours|floatformat:0 }} ч.</small>
+                        </td>
+                        <td class="t13-money-col">
+                            {% if row.has_rate %}
+                                <strong data-role="row-amount">{{ row.accrued_amount|floatformat:0 }} ₽</strong>
+                            {% else %}
+                                <span class="text-muted" title="Задайте ставку в разделе Выплаты ЗП">нет ставки</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{{ days_header|length|add:'5' }}">
+                            <em>Сотрудников по выбранным фильтрам не найдено.</em>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>

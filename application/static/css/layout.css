@@ -1,143 +1,9 @@
-/* Компоненты общего каркаса: верхняя панель, карточки, таблицы и формы */
+/* Минимальные дополнения каркаса поверх родных стилей saas_ui.css и main.css */
 
 .main-shell {
-    max-width: 1440px;
-    margin: 20px auto;
-    padding: 0 20px 40px;
-}
-
-.app-navbar {
-    background: var(--surface, #ffffff);
-    border-bottom: 1px solid var(--border, #e2e8f0);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-html[data-theme="dark"] .app-navbar {
-    background: #111827;
-    border-bottom-color: #1f2937;
-}
-
-.app-navbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.app-navbar-left,
-.app-navbar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.app-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--text, #0f172a);
-    font-weight: 700;
-    font-size: 15px;
-    margin-right: 8px;
-}
-
-html[data-theme="dark"] .app-brand,
-html[data-theme="dark"] .app-brand-title {
-    color: #f8fafc;
-}
-
-.app-brand-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    object-fit: contain;
-}
-
-.app-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.nav-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-muted, #475569);
-    border: 1px solid transparent;
-    transition: background 0.15s, color 0.15s;
-}
-
-html[data-theme="dark"] .nav-pill {
-    color: #cbd5e1;
-}
-
-.nav-pill:hover {
-    background: rgba(148, 163, 184, 0.14);
-}
-
-.nav-pill.is-active {
-    background: #2563eb;
-    color: #ffffff;
-}
-
-.user-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.12);
-    border: 1px solid var(--border, #e2e8f0);
-}
-
-html[data-theme="dark"] .user-chip {
-    background: #1e293b;
-    border-color: #334155;
-    color: #f1f5f9;
-}
-
-.user-avatar {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.user-meta {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-    font-size: 12px;
-}
-
-.user-meta small {
-    color: #64748b;
-    font-size: 11px;
-}
-
-html[data-theme="dark"] .user-meta small {
-    color: #94a3b8;
+    max-width: 1480px;
+    margin: 16px auto;
+    padding: 0 16px 32px;
 }
 
 .ui-icon {
@@ -146,29 +12,21 @@ html[data-theme="dark"] .user-meta small {
     flex-shrink: 0;
 }
 
-.btn-icon {
-    padding: 6px 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Плитки сводки (адаптируются под светлую и тёмную тему) */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-    margin: 18px 0;
+    gap: 12px;
+    margin: 16px 0;
 }
 
 .stat-tile {
-    padding: 16px;
+    padding: 14px 16px;
     border-radius: 10px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--surface-2, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 html[data-theme="dark"] .stat-tile {
@@ -178,41 +36,32 @@ html[data-theme="dark"] .stat-tile {
 
 .stat-label {
     font-size: 12px;
-    color: #64748b;
-}
-
-html[data-theme="dark"] .stat-label {
-    color: #94a3b8;
+    color: var(--text-muted, #64748b);
 }
 
 .stat-value {
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 700;
-    color: #0f172a;
 }
 
-html[data-theme="dark"] .stat-value {
-    color: #f8fafc;
-}
-
-.quick-links {
+.quick-links,
+.inline-actions {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-top: 12px;
 }
 
-/* Единые формы и таблицы в карточках */
 .section-spacer {
-    margin-top: 20px;
+    margin-top: 16px;
 }
 
 .filter-bar {
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
-    margin: 14px 0;
+    margin: 12px 0;
 }
 
 .field-group {
@@ -226,7 +75,7 @@ html[data-theme="dark"] .stat-value {
 .table-wrap {
     width: 100%;
     overflow-x: auto;
-    margin-top: 12px;
+    margin-top: 10px;
 }
 
 .data-table {
@@ -237,8 +86,8 @@ html[data-theme="dark"] .stat-value {
 
 .data-table th,
 .data-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
     text-align: left;
     vertical-align: middle;
 }
@@ -248,45 +97,24 @@ html[data-theme="dark"] .data-table td {
     border-bottom-color: #1f2937;
 }
 
-.data-table th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: #64748b;
-    background: rgba(148, 163, 184, 0.08);
-}
-
-html[data-theme="dark"] .data-table th {
-    color: #94a3b8;
-    background: rgba(15, 23, 42, 0.5);
-}
-
-.inline-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
 .alerts-stack {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .alert {
-    padding: 10px 14px;
+    padding: 9px 14px;
     border-radius: 8px;
     font-size: 13px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--surface, #ffffff);
 }
 
 html[data-theme="dark"] .alert {
     background: #1e293b;
     border-color: #334155;
-    color: #f8fafc;
 }
 
 .alert-success {
@@ -300,6 +128,71 @@ html[data-theme="dark"] .alert {
 }
 
 .auth-wrapper {
-    max-width: 420px;
+    max-width: 400px;
     margin: 40px auto;
+}
+
+/* Железное выравнивание навбара в одну строку */
+header.top-navbar {
+    width: 100%;
+    background: var(--surface, #ffffff);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+html[data-theme="dark"] header.top-navbar {
+    background: #111827;
+    border-bottom-color: #1f2937;
+}
+header.top-navbar .navbar-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px;
+}
+header.top-navbar .navbar-left,
+header.top-navbar .navbar-right,
+header.top-navbar .nav-links,
+header.top-navbar .user-pill {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px;
+}
+header.top-navbar .user-info {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+header.top-navbar a,
+header.top-navbar .brand-link,
+header.top-navbar .nav-item {
+    text-decoration: none !important;
+}
+
+/* Селекты и поля в полосе фильтров не растягиваются на 100%, а стоят в одну строку */
+.filter-bar .form-control,
+.inline-actions .form-control {
+    width: auto !important;
+    min-width: 120px;
+}
+
+/* Селекты и поля в полосе фильтров строго в одну горизонтальную линию */
+form.filter-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+form.filter-bar select.form-control,
+form.filter-bar input.form-control {
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 110px !important;
+    max-width: 240px !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
 }

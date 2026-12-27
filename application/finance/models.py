@@ -1,4 +1,4 @@
-"""Модели финансового учёта: ставки, расчётные ведомости с переносом долга, выплаты с датами и подотчёт."""
+"""Модели финансового учёта: 3 типа ставок, ведомости с переносом долга, выплаты и подотчёт."""
 
 from decimal import Decimal
 from django.conf import settings
@@ -6,15 +6,26 @@ from django.db import models
 from core.models import AuditMixin, TimeStampedModel
 
 class PaymentRate(TimeStampedModel, AuditMixin):
-    """Почасовая или дневная ставка (на объект или индивидуально на сотрудника)."""
+    """Тарифная ставка (на объект или индивидуально на сотрудника)."""
 
     class ScopeType(models.TextChoices):
         OBJECT_UNIT = 'object_unit', 'Объект'
         EMPLOYEE = 'employee', 'Сотрудник'
 
+    class RateType(models.TextChoices):
+        HOURLY = 'hourly', 'Почасовая (руб./час)'
+        DAILY = 'daily', 'Посуточная (руб./смену)'
+        SALARY = 'salary', 'Оклад (руб./месяц)'
+
     scope_type = models.CharField('Тип привязки', max_length=16, choices=ScopeType.choices)
     scope_id = models.PositiveBigIntegerField('ID объекта или сотрудника')
-    rate = models.DecimalField('Ставка (руб./час)', max_digits=12, decimal_places=2)
+    rate_type = models.CharField(
+        'Вид тарифа',
+        max_length=16,
+        choices=RateType.choices,
+        default=RateType.HOURLY,
+    )
+    rate = models.DecimalField('Сумма тарифа', max_digits=12, decimal_places=2)
     valid_from = models.DateField('Действует с', null=True, blank=True)
     valid_to = models.DateField('Действует по', null=True, blank=True)
 
@@ -23,7 +34,7 @@ class PaymentRate(TimeStampedModel, AuditMixin):
         verbose_name_plural = 'Ставки'
 
     def __str__(self):
-        return f'{self.get_scope_type_display()} #{self.scope_id}: {self.rate} руб.'
+        return f'{self.get_scope_type_display()} #{self.scope_id}: {self.rate} ({self.get_rate_type_display()})'
 
 class Payment(TimeStampedModel, AuditMixin):
     """Расчётная ведомость сотрудника за период с учётом долга с прошлых месяцев, премий и удержаний."""

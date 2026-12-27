@@ -1,17 +1,13 @@
-"""Контекстные процессоры для передачи прав доступа в HTML-шаблоны."""
+"""Контекстные процессоры для передачи прав доступа и активного предприятия в HTML-шаблоны."""
 
 from access.permissions import user_permissions
-
+from core.models import Company
 
 def ui_permissions(request):
-    """Добавляет в контекст каждого шаблона множество строковых прав perms_set.
-
-    Используется в меню навигации (_work_navbar.html и _manage_navbar.html),
-    чтобы скрывать разделы, на которые у пользователя нет прав.
-    """
+    """Добавляет в контекст каждого шаблона права пользователя (perms_set) и активное предприятие."""
+    company = Company.objects.filter(is_active=True).order_by('id').first()
     if not request.user.is_authenticated:
-        return {'perms_set': set()}
+        return {'perms_set': set(), 'current_company': company}
 
-    # Собираем строковые коды всех прав с учётом всех ролей пользователя
     perms = {p.value for p in user_permissions(request.user)}
-    return {'perms_set': perms}
+    return {'perms_set': perms, 'current_company': company}

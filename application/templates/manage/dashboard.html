@@ -36,6 +36,11 @@
                     {% include "includes/_ui_icon.html" with name="building" %} Организация и структура
                 </a>
             {% endif %}
+            {% if "manage_employees" in perms_set %}
+                <a href="{% url 'manage_employees' %}" class="btn btn-secondary">
+                    {% include "includes/_ui_icon.html" with name="user_plus" %} Кадры и штат
+                </a>
+            {% endif %}
             {% if "manage_users" in perms_set %}
                 <a href="{% url 'manage_users' %}" class="btn btn-secondary">
                     {% include "includes/_ui_icon.html" with name="users" %} Пользователи, роли и объекты

@@ -1,0 +1,6 @@
+{# Отрисовка плоской SVG-иконки роли/статуса сотрудника из реестра web_ui/icons.py #}
+{% if icon %}
+    <span class="emp-role-icon {{ icon.css_class }}" title="{{ icon.title }}">
+        {% include "includes/_ui_icon.html" with name=icon.name %}
+    </span>
+{% endif %}

@@ -1,78 +1,74 @@
 {% load static %}
-{# Единая верхняя панель навигации для Рабочей и Административной областей #}
-<header class="app-navbar">
-    <div class="app-navbar-inner">
-        <div class="app-navbar-left">
-            <a href="{% url 'root_redirect' %}" class="app-brand">
-                <img src="{% static 'img/logo.png' %}" alt="" class="app-brand-logo" onerror="this.hidden=true">
-                <span class="app-brand-title">Управление предприятием</span>
-            </a>
+{# Единая верхняя панель навигации на родных классах saas_ui.css и styles.css #}
+<header class="navbar no-print">
+    <a href="{% url 'root_redirect' %}" class="navbar-brand" title="На главную">
+        <img src="{% static 'img/logo.png' %}" alt="Е" class="navbar-logo" onerror="this.hidden=true">
+        <span class="navbar-company-name">{{ current_company.name|default:"Предприятие" }}</span>
+    </a>
 
-            {% if user.is_authenticated %}
-                <nav class="app-nav-links" aria-label="Основная навигация">
-                    {% if request.path|slice:":8" == "/manage/" %}
-                        <a href="{% url 'manage_dashboard' %}" class="nav-pill {% if request.resolver_match.url_name == 'manage_dashboard' %}is-active{% endif %}">
-                            {% include "includes/_ui_icon.html" with name="dashboard" %} Сводка
-                        </a>
-                        {% if "manage_structure" in perms_set %}
-                            <a href="{% url 'manage_organization' %}" class="nav-pill {% if request.resolver_match.url_name == 'manage_organization' %}is-active{% endif %}">
-                                {% include "includes/_ui_icon.html" with name="building" %} Организация
-                            </a>
-                        {% endif %}
-                        {% if "manage_users" in perms_set %}
-                            <a href="{% url 'manage_users' %}" class="nav-pill {% if request.resolver_match.url_name == 'manage_users' %}is-active{% endif %}">
-                                {% include "includes/_ui_icon.html" with name="users" %} Пользователи и права
-                            </a>
-                        {% endif %}
-                    {% else %}
-                        {% if "schedule" in perms_set or "view_all" in perms_set %}
-                            <a href="{% url 'work_schedules' %}" class="nav-pill {% if 'schedule' in request.resolver_match.url_name %}is-active{% endif %}">
-                                {% include "includes/_ui_icon.html" with name="calendar" %} Табель (Т-13)
-                            </a>
-                        {% endif %}
-                        {% if "manage_employees" in perms_set or "view_all" in perms_set or "schedule" in perms_set %}
-                            <a href="{% url 'work_employees' %}" class="nav-pill {% if request.resolver_match.url_name == 'work_employees' %}is-active{% endif %}">
-                                {% include "includes/_ui_icon.html" with name="users" %} Сотрудники
-                            </a>
-                        {% endif %}
-                        {% if "set_rates" in perms_set or "payout" in perms_set or "petty_cash" in perms_set or "view_all" in perms_set %}
-                            <a href="{% url 'work_finance' %}" class="nav-pill {% if request.resolver_match.url_name == 'work_finance' %}is-active{% endif %}">
-                                {% include "includes/_ui_icon.html" with name="wallet" %} Выплаты ЗП
-                            </a>
-                        {% endif %}
-                    {% endif %}
-                </nav>
-            {% endif %}
-        </div>
-
-        <div class="app-navbar-right">
-            {% if user.is_authenticated %}
-                <div class="user-chip" title="{{ user.get_roles_display }}">
-                    <span class="user-avatar">{{ user.username|slice:":1"|upper }}</span>
-                    <div class="user-meta">
-                        <strong>{{ user.get_full_name|default:user.username }}</strong>
-                        <small>{{ user.get_roles_display }}</small>
-                    </div>
-                </div>
-
-                {% if request.path|slice:":8" == "/manage/" %}
-                    <a href="{% url 'work_dashboard' %}" class="btn btn-secondary btn-sm">
-                        &larr; Вернуться в работу
+    {% if user.is_authenticated %}
+        <nav class="navbar-nav" aria-label="Основная навигация">
+            {% if request.path|slice:":8" == "/manage/" %}
+                <a href="{% url 'manage_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_dashboard' %}active{% endif %}">
+                    Сводка
+                </a>
+                {% if "manage_structure" in perms_set %}
+                    <a href="{% url 'manage_organization' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_organization' %}active{% endif %}">
+                        Организация
                     </a>
-                {% elif user.can_access_manage or "manage_structure" in perms_set or "manage_users" in perms_set %}
-                    <a href="{% url 'manage_dashboard' %}" class="btn btn-icon" title="Административная область">
-                        {% include "includes/_ui_icon.html" with name="building" %}
+                {% endif %}
+                {% if "manage_users" in perms_set %}
+                    <a href="{% url 'manage_users' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}">
+                        Пользователи и права
+                    </a>
+                {% endif %}
+            {% else %}
+                {% if "schedule" in perms_set or "view_all" in perms_set %}
+                    <a href="{% url 'work_schedules' %}" class="nav-link {% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
+                        Табель (Т-13)
+                    </a>
+                {% endif %}
+                {% if "manage_employees" in perms_set or "view_all" in perms_set or "schedule" in perms_set %}
+                    <a href="{% url 'work_employees' %}" class="nav-link {% if request.resolver_match.url_name == 'work_employees' %}active{% endif %}">
+                        Сотрудники
+                    </a>
+                {% endif %}
+                {% if "set_rates" in perms_set or "payout" in perms_set or "petty_cash" in perms_set or "view_all" in perms_set %}
+                    <a href="{% url 'work_finance' %}" class="nav-link {% if request.resolver_match.url_name == 'work_finance' %}active{% endif %}">
+                        Выплаты ЗП
                     </a>
                 {% endif %}
             {% endif %}
+        </nav>
 
-            <button type="button" id="themeToggle" class="btn btn-icon" title="Переключить тему" aria-label="Переключить тему">
-                {% include "includes/_ui_icon.html" with name="sun" %}
+        <div class="navbar-user">
+            <div class="user-pill">
+                <span class="user-avatar">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
+                <div class="navbar-user-details">
+                    <div class="navbar-user-name">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="navbar-user-role">{{ user.get_roles_display }}</div>
+                </div>
+            </div>
+
+            {% if request.path|slice:":8" == "/manage/" %}
+                <a href="{% url 'work_schedules' %}" class="btn btn-sm btn-secondary">В работу &rarr;</a>
+            {% elif user.can_access_manage or "manage_structure" in perms_set or "manage_users" in perms_set %}
+                <a href="{% url 'manage_dashboard' %}" class="btn btn-sm icon-square-btn" title="Административная область" aria-label="Организация">
+                    {% include "includes/_ui_icon.html" with name="building" %}
+                </a>
+            {% endif %}
+
+            <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="Переключить тему" title="Переключить тему" aria-pressed="false">
+                <span data-theme-icon aria-hidden="true">☾</span>
             </button>
 
-            {% if user.is_authenticated %}
-                <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Выйти</a>
-            {% endif %}
+            <a href="{% url 'logout' %}" class="btn btn-sm">Выйти</a>
         </div>
-    </div>
+    {% else %}
+        <div class="navbar-user">
+            <button class="theme-toggle-btn" type="button" data-theme-toggle aria-label="Переключить тему" title="Переключить тему" aria-pressed="false">
+                <span data-theme-icon aria-hidden="true">☾</span>
+            </button>
+        </div>
+    {% endif %}
 </header>

@@ -1,0 +1,49 @@
+{% load ui_badges %}
+{# Строка сотрудника в кадровом разделе Административной области (перевод, смена статуса, увольнение) #}
+<tr>
+    <td><strong>{{ emp.tabel_number|default:"—" }}</strong></td>
+    <td>
+        {% employee_role_icon emp %}<strong>{{ emp.full_name }}</strong>
+        {% if emp.position %}<br><small class="text-muted">{{ emp.position }}</small>{% endif %}
+    </td>
+    <td>
+        {% if emp.user %}
+            <strong>{{ emp.user.username }}</strong>
+            <small class="text-muted">({{ emp.user.get_roles_display }})</small>
+        {% else %}
+            <span class="text-muted">Нет аккаунта</span>
+        {% endif %}
+    </td>
+    <td>
+        <form method="post" class="inline-actions">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_employee">
+            <input type="hidden" name="employee_id" value="{{ emp.id }}">
+
+            <select name="object_unit_id" class="form-control form-control-sm" aria-label="Объект">
+                <option value="">-- Без объекта --</option>
+                {% for obj in objects_list %}
+                    <option value="{{ obj.id }}" {% if emp.object_unit_id == obj.id %}selected{% endif %}>
+                        {{ obj.department.name }} / {{ obj.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status" class="form-control form-control-sm" aria-label="Статус">
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if emp.status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-secondary btn-sm">Сохранить</button>
+        </form>
+    </td>
+    <td>
+        <form method="post" class="inline-actions">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_employee">
+            <input type="hidden" name="employee_id" value="{{ emp.id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Уволить</button>
+        </form>
+    </td>
+</tr>

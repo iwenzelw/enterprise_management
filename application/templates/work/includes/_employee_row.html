@@ -1,7 +1,14 @@
-{# Строка таблицы одного сотрудника в едином карточном стиле #}
+{% load ui_badges %}
+{# Строка справочника сотрудников в Рабочей области (только просмотр, без кадровых кнопок) #}
 <tr>
-    <td><strong>{{ emp.full_name }}</strong></td>
+    <td><strong>{{ emp.tabel_number|default:"—" }}</strong></td>
+    <td>
+        {% employee_role_icon emp %}<strong>{{ emp.full_name }}</strong>
+    </td>
     <td>{{ emp.position|default:"—" }}</td>
+    <td>
+        <span class="status-pill is-{{ emp.status }}">{{ emp.get_status_display }}</span>
+    </td>
     <td>
         {% if emp.object_unit %}
             {{ emp.object_unit.department.name }} / <strong>{{ emp.object_unit.name }}</strong>
@@ -14,34 +21,7 @@
             <strong>{{ emp.user.username }}</strong>
             <small class="text-muted">({{ emp.user.get_roles_display }})</small>
         {% else %}
-            <span class="text-muted">Нет учётной записи</span>
+            <span class="text-muted">—</span>
         {% endif %}
     </td>
-    {% if can_manage_employees %}
-        <td>
-            <div class="inline-actions">
-                <form method="post" class="inline-actions">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="change_object">
-                    <input type="hidden" name="employee_id" value="{{ emp.id }}">
-                    <select name="object_unit_id" class="form-control form-control-sm">
-                        <option value="">-- Без объекта --</option>
-                        {% for obj in objects_list %}
-                            <option value="{{ obj.id }}" {% if emp.object_unit_id == obj.id %}selected{% endif %}>
-                                {{ obj.department.name }} / {{ obj.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit" class="btn btn-secondary btn-sm">Перевести</button>
-                </form>
-
-                <form method="post" class="inline-actions">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="delete_employee">
-                    <input type="hidden" name="employee_id" value="{{ emp.id }}">
-                    <button type="submit" class="btn btn-danger btn-sm">Уволить</button>
-                </form>
-            </div>
-        </td>
-    {% endif %}
 </tr>

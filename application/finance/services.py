@@ -1,5 +1,6 @@
-"""Единый расчётный и сервисный слой финансового учёта."""
+"""Единый расчётный и сервисный слой финансового учёта (Оклад / Сутки / Час)."""
 
+import calendar
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
@@ -9,12 +10,12 @@ from django.db.models import Q
 
 from access.permissions import Permission, has_permission
 from employees.models import Employee
-from scheduling.models import ShiftType, WorkEntry
+from scheduling.models import CalendarDay, CalendarDayType, ShiftType, WorkEntry
 from .models import Payment, PaymentRate, Payout, PettyCash
 
 MAX_MONEY = Decimal('99999999.99')
 
-# Коэффициенты оплаты по типам отметок в табеле
+# Коэффициенты оплаты для рабочих смен
 SHIFT_MULTIPLIERS: dict[str, Decimal] = {
     ShiftType.DAY: Decimal('1.00'),
     ShiftType.NIGHT: Decimal('1.20'),
@@ -26,6 +27,15 @@ SHIFT_MULTIPLIERS: dict[str, Decimal] = {
     ShiftType.ABSENCE: Decimal('0.00'),
     ShiftType.DAY_OFF: Decimal('0.00'),
     ShiftType.HOLIDAY: Decimal('0.00'),
+}
+
+# Отметки, которые засчитываются как отработанный день (явка)
+WORK_SHIFTS = {
+    ShiftType.DAY,
+    ShiftType.NIGHT,
+    ShiftType.OVERTIME,
+    ShiftType.HOLIDAY_WORK,
+    ShiftType.BUSINESS_TRIP,
 }
 
 def parse_money(raw_value, *, allow_zero: bool = False, field_label: str = 'Сумма') -> Decimal:
@@ -56,8 +66,29 @@ def clean_text(raw_value: str | None, max_len: int = 255) -> str:
     """Очищает текстовое поле от пробелов по краям и жёстко ограничивает длину."""
     return (raw_value or '').strip()[:max_len]
 
+def get_month_workdays_norm(year: int, month: int) -> int:
+    """Возвращает норму рабочих дней для указанного месяца и года (по календарю или 5-дневке)."""
+    _, days_in_month = calendar.monthrange(year, month)
+    first_day = date(year, month, 1)
+    last_day = date(year, month, days_in_month)
+
+    cal_days = {
+        cd.date: cd.day_type
+        for cd in CalendarDay.objects.filter(date__gte=first_day, date__lte=last_day)
+    }
+
+    workdays = 0
+    for day_num in range(1, days_in_month + 1):
+        current = date(year, month, day_num)
+        if current in cal_days:
+            if cal_days[current] in (CalendarDayType.WORKDAY, CalendarDayType.SHORT_DAY):
+                workdays += 1
+        elif current.weekday() < 5:
+            workdays += 1
+    return max(workdays, 1)
+
 def get_effective_rate(employee: Employee, on_date: date | None = None) -> PaymentRate | None:
-    """Находит действующую ставку: приоритет у личной ставки сотрудника, затем ставка его объекта."""
+    """Находит действующий тариф: приоритет у личной ставки сотрудника, затем ставка его объекта."""
     target_date = on_date or date.today()
     date_filter = Q(valid_from__isnull=True) | Q(valid_from__lte=target_date)
     date_filter &= Q(valid_to__isnull=True) | Q(valid_to__gte=target_date)
@@ -86,11 +117,41 @@ def get_effective_rate(employee: Employee, on_date: date | None = None) -> Payme
         )
     return None
 
-def calculate_entry_amount(entry: WorkEntry, hourly_rate: Decimal) -> Decimal:
-    """Считает оплату за одну запись табеля с учётом типа смены и коэффициента."""
-    multiplier = SHIFT_MULTIPLIERS.get(entry.shift, Decimal('1.00'))
-    raw_sum = entry.hours * hourly_rate * multiplier
-    return raw_sum.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+def calculate_entries_summary(
+    entries,
+    rate_obj: PaymentRate | None,
+    workdays_norm: int = 22,
+) -> dict[str, Decimal | int]:
+    """Считает отработанные дни, часы и сумму начисления с учётом вида тарифа (Оклад/Сутки/Час)."""
+    work_days = 0
+    total_hours = Decimal('0.00')
+    total_amount = Decimal('0.00')
+
+    for entry in entries:
+        if entry.shift in WORK_SHIFTS:
+            work_days += 1
+            total_hours += entry.hours
+
+        if not rate_obj:
+            continue
+
+        multiplier = SHIFT_MULTIPLIERS.get(entry.shift, Decimal('0.00'))
+        if multiplier <= Decimal('0.00'):
+            continue
+
+        if rate_obj.rate_type == PaymentRate.RateType.HOURLY:
+            total_amount += entry.hours * rate_obj.rate * multiplier
+        elif rate_obj.rate_type == PaymentRate.RateType.DAILY:
+            total_amount += rate_obj.rate * multiplier
+        elif rate_obj.rate_type == PaymentRate.RateType.SALARY:
+            day_cost = rate_obj.rate / Decimal(workdays_norm)
+            total_amount += day_cost * multiplier
+
+    return {
+        'work_days': work_days,
+        'total_hours': total_hours.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP),
+        'amount': total_amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP),
+    }
 
 def calculate_previous_debt(employee: Employee, before_date: date) -> Decimal:
     """Возвращает переходящий долг (или переплату) с предыдущего закрытого периода."""
@@ -105,18 +166,28 @@ def calculate_previous_debt(employee: Employee, before_date: date) -> Decimal:
     return last_payment.balance_due.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 @transaction.atomic
-def set_rate(actor, *, scope_type: str, scope_id: int, rate, valid_from=None, valid_to=None) -> PaymentRate:
-    """Назначает новую ставку на объект или сотрудника."""
+def set_rate(
+    actor,
+    *,
+    scope_type: str,
+    scope_id: int,
+    rate,
+    rate_type: str = PaymentRate.RateType.HOURLY,
+    valid_from=None,
+    valid_to=None,
+) -> PaymentRate:
+    """Назначает новую ставку (Почасовая / Посуточная / Оклад) на объект или сотрудника."""
     if not has_permission(actor, Permission.SET_RATES):
         raise PermissionDenied('Недостаточно прав для назначения ставок.')
 
-    rate_val = parse_money(rate, allow_zero=False, field_label='Ставка')
+    rate_val = parse_money(rate, allow_zero=False, field_label='Сумма тарифа')
     if valid_from and valid_to and valid_from > valid_to:
         raise ValidationError('Дата начала действия ставки не может быть позже даты окончания.')
 
     return PaymentRate.objects.create(
         scope_type=scope_type,
         scope_id=scope_id,
+        rate_type=rate_type,
         rate=rate_val,
         valid_from=valid_from,
         valid_to=valid_to,
@@ -152,13 +223,16 @@ def recalculate_employee_period(
             return None
         raise ValidationError(f'Для сотрудника «{employee.full_name}» и его объекта не задана ставка.')
 
-    entries = WorkEntry.objects.filter(
-        employee=employee,
-        date__gte=period_start,
-        date__lte=period_end,
+    entries = list(
+        WorkEntry.objects.filter(
+            employee=employee,
+            date__gte=period_start,
+            date__lte=period_end,
+        )
     )
-    base_sum = sum((calculate_entry_amount(e, rate_obj.rate) for e in entries), Decimal('0.00'))
-    base_sum = base_sum.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    workdays_norm = get_month_workdays_norm(period_start.year, period_start.month)
+    summary = calculate_entries_summary(entries, rate_obj, workdays_norm)
+    base_sum = summary['amount']
 
     if not existing and auto_only and base_sum == Decimal('0.00'):
         return None

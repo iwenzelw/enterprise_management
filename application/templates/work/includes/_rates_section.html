@@ -1,6 +1,6 @@
-{# Карточка почасовых ставок #}
+{# Карточка тарифных ставок: Оклад, Почасовая, Дневная #}
 <section class="container-card">
-    <h2>1. Почасовые ставки (на объект или индивидуально на сотрудника)</h2>
+    <h2>1. Тарифные ставки (Оклад / Почасовая / Дневная)</h2>
 
     {% if can_set_rates %}
         <form method="post" class="filter-bar">
@@ -21,13 +21,29 @@
                     </optgroup>
                 </select>
             </label>
-            <label class="field-group">Ставка (руб./час)
+
+            <label class="field-group">Вид оплаты
+                <select name="rate_type" class="form-control" required>
+                    {% for code, label in rate_types %}
+                        <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="field-group">Ставка, ₽
                 <input type="number" name="rate" class="form-control" step="0.01" min="0.01" max="99999999" required>
             </label>
-            <label class="field-group">Действует с
-                <input type="date" name="valid_from" class="form-control" value="{{ default_start }}">
-            </label>
-            <button type="submit" class="btn btn-primary">Установить ставку</button>
+
+            <div class="field-group">
+                <label for="rateValidFrom">С даты</label>
+                <div class="inline-actions">
+                    <input type="date" id="rateValidFrom" name="valid_from" class="form-control" value="{{ default_start }}">
+                    <button type="button" class="btn btn-secondary btn-sm" data-date-preset="first_day" data-target="rateValidFrom">1-е число</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-date-preset="today" data-target="rateValidFrom">Сегодня</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Сохранить ставку</button>
         </form>
     {% endif %}
 
@@ -36,7 +52,8 @@
             <thead>
                 <tr>
                     <th>Объект / Сотрудник</th>
-                    <th>Ставка (руб./час)</th>
+                    <th>Вид оплаты</th>
+                    <th>Ставка, ₽</th>
                     <th>Действует с</th>
                 </tr>
             </thead>
@@ -44,12 +61,13 @@
                 {% for r in rates_list %}
                     <tr>
                         <td><strong>{{ r.target_label }}</strong></td>
-                        <td><strong>{{ r.rate }} руб.</strong></td>
+                        <td>{{ r.get_rate_type_display }}</td>
+                        <td><strong>{{ r.rate }} ₽</strong></td>
                         <td>{{ r.valid_from|date:"d.m.Y"|default:"с начала работы" }}</td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="3"><em>Ставки ещё не назначены.</em></td>
+                        <td colspan="4"><em>Тарифные ставки ещё не назначены.</em></td>
                     </tr>
                 {% endfor %}
             </tbody>

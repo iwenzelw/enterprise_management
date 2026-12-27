@@ -34,6 +34,8 @@ class User(AbstractUser):
         return role in self.active_roles
 
     def get_roles_display(self) -> str:
+        if self.is_superuser and not self.roles:
+            return 'Администратор'
         labels = dict(UserRole.choices)
         return ', '.join(labels.get(r, r) for r in self.active_roles)
 

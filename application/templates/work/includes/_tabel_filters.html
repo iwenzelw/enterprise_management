@@ -1,0 +1,37 @@
+{# Компактная полоса фильтров табеля Т-13 без лишних текстовых заголовков #}
+<form method="get" class="filter-bar">
+    <select name="month" class="form-control" aria-label="Месяц">
+        {% for m_num, m_title in months_list %}
+            <option value="{{ m_num }}" {% if month == m_num %}selected{% endif %}>{{ m_title }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="year" class="form-control" aria-label="Год">
+        {% for y in years_list %}
+            <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="department_id" class="form-control" aria-label="Подразделение">
+        <option value="">Все подразделения</option>
+        {% for d in departments_list %}
+            <option value="{{ d.id }}" {% if selected_dept_id == d.id|stringformat:"s" %}selected{% endif %}>
+                {{ d.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="object_id" class="form-control" aria-label="Объект">
+        <option value="">Все объекты</option>
+        {% for o in objects_list %}
+            <option value="{{ o.id }}" {% if selected_obj_id == o.id|stringformat:"s" %}selected{% endif %}>
+                {{ o.department.name }} / {{ o.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary">Показать</button>
+    {% if selected_dept_id or selected_obj_id %}
+        <a href="{% url 'work_schedules' %}?year={{ year }}&month={{ month }}" class="btn btn-secondary">Сбросить</a>
+    {% endif %}
+</form>

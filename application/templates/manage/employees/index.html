@@ -1,0 +1,82 @@
+{% extends "manage/base_manage.html" %}
+{% load static %}
+
+{% block title %}Кадры и штат — Административная область{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/tabel_t13.css' %}?v=11">
+{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Кадры и штат предприятия</h1>
+                <p class="text-muted">Приём сотрудников в штат, кадровые переводы между объектами, статусы и увольнение</p>
+            </div>
+        </div>
+
+        <form method="post" class="filter-bar">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_employee">
+            <input type="text" name="tabel_number" class="form-control" maxlength="16" placeholder="Таб. № (авто)">
+            <input type="text" name="full_name" class="form-control" maxlength="255" placeholder="ФИО сотрудника" required>
+            <input type="text" name="position" class="form-control" maxlength="255" placeholder="Должность">
+            <select name="object_unit_id" class="form-control" aria-label="Объект">
+                <option value="">-- Без объекта --</option>
+                {% for obj in objects_list %}
+                    <option value="{{ obj.id }}">{{ obj.department.name }} / {{ obj.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" class="form-control" aria-label="Статус">
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">
+                {% include "includes/_ui_icon.html" with name="user_plus" %} Принять в штат
+            </button>
+        </form>
+
+        <hr>
+
+        <form method="get" class="filter-bar">
+            <input type="text" name="q" class="form-control" value="{{ search_query }}" placeholder="Поиск по ФИО или таб. №...">
+            <select name="object_id" class="form-control" aria-label="Фильтр по объекту">
+                <option value="">Все объекты</option>
+                {% for obj in objects_list %}
+                    <option value="{{ obj.id }}" {% if selected_object_id == obj.id|stringformat:"s" %}selected{% endif %}>
+                        {{ obj.department.name }} / {{ obj.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary">Показать</button>
+            {% if selected_object_id or search_query %}
+                <a href="{% url 'manage_employees' %}" class="btn btn-secondary">Сбросить</a>
+            {% endif %}
+        </form>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Таб. №</th>
+                        <th>ФИО / Должность</th>
+                        <th>Учётная запись</th>
+                        <th>Объект и кадровый статус</th>
+                        <th>Увольнение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees_list %}
+                        {% include "manage/includes/_manage_employee_row.html" %}
+                    {% empty %}
+                        <tr>
+                            <td colspan="5"><em>Сотрудников по выбранным условиям не найдено.</em></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

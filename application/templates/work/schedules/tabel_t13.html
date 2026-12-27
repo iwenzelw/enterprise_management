@@ -1,0 +1,39 @@
+{% extends "work/base_work.html" %}
+{% load static %}
+
+{% block title %}Табель учёта рабочего времени (форма Т-13){% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/tabel_t13.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+    <section class="container-card">
+        <div class="doc-header">
+            <div>
+                <h1>Табель учёта рабочего времени (форма Т-13)</h1>
+                <p class="text-muted">
+                    Организация: <strong>{{ company.name|default:"Предприятие" }}</strong> &bull;
+                    Подразделение: <strong>{{ selected_dept.name|default:"Все подразделения" }}</strong>
+                    {% if selected_obj %} &bull; Объект: <strong>{{ selected_obj.name }}</strong>{% endif %} &bull;
+                    Период: <strong>{{ month_name }} {{ year }}</strong> (норма: <strong>{{ workdays_norm }} раб. дн.</strong>)
+                </p>
+            </div>
+            <div class="inline-actions no-print">
+                <button type="button" class="btn btn-secondary" data-action="print">
+                    {% include "includes/_ui_icon.html" with name="printer" %} <span>Печать Т-13</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="no-print">
+            {% include "work/includes/_tabel_filters.html" %}
+        </div>
+        {% include "work/includes/_tabel_grid.html" %}
+        {% include "work/includes/_tabel_footer.html" %}
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/tabel.js' %}?v=3" defer></script>
+{% endblock %}

@@ -1,0 +1,409 @@
+/* Компактная матрица табеля Т-13 (все 31 день + итоги на одном экране) */
+
+.t13-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid #e2e8f0;
+    margin: 10px 0;
+}
+
+html[data-theme="dark"] .t13-toolbar {
+    background: #0f172a;
+    border-color: #1e293b;
+}
+
+.t13-search-input {
+    width: 210px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.t13-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+html[data-theme="dark"] .t13-wrap {
+    border-color: #1e293b;
+}
+
+.t13-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.t13-table th,
+.t13-table td {
+    border: 1px solid #e2e8f0;
+    padding: 2px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+html[data-theme="dark"] .t13-table th,
+html[data-theme="dark"] .t13-table td {
+    border-color: #1e293b;
+}
+
+.t13-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    padding: 4px 2px;
+}
+
+html[data-theme="dark"] .t13-table th {
+    background: #0f172a;
+    color: #94a3b8;
+}
+
+.t13-table th.is-weekend,
+.t13-table td.is-weekend {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.t13-table th.is-weekend {
+    color: #f87171;
+}
+
+.t13-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(37, 99, 235, 0.22);
+    color: #60a5fa;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.t13-emp-col {
+    text-align: left !important;
+    min-width: 185px;
+    max-width: 210px;
+    padding: 4px 8px !important;
+    position: sticky;
+    left: 0;
+    background: #ffffff;
+    z-index: 2;
+}
+
+html[data-theme="dark"] .t13-emp-col {
+    background: #111827;
+}
+
+.t13-emp-title {
+    font-weight: 600;
+    font-size: 12px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.t13-emp-sub {
+    font-size: 10px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.22);
+    color: #10b981;
+}
+
+.status-pill.is-vacation,
+.status-pill.is-sick_leave {
+    background: rgba(59, 130, 246, 0.22);
+    color: #60a5fa;
+}
+
+.status-pill.is-waiting {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fbbf24;
+}
+
+.t13-cell {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(148, 163, 184, 0.08);
+    color: inherit;
+    text-transform: uppercase;
+}
+
+.t13-cell:focus {
+    outline: 2px solid #3b82f6;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.t13-cell.cell-work {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.t13-cell.cell-off {
+    background: #991b1b;
+    color: #fecaca;
+}
+
+.t13-cell.cell-leave {
+    background: #1d4ed8;
+    color: #dbeafe;
+}
+
+.t13-total-col {
+    min-width: 58px;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 4px !important;
+}
+
+.t13-money-col {
+    min-width: 72px;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 6px !important;
+    text-align: right !important;
+}
+
+@media print {
+    .top-navbar,
+    .no-print,
+    .alerts-stack {
+        display: none !important;
+    }
+
+    .main-shell {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .t13-cell {
+        border: none;
+        background: transparent !important;
+        color: #000000 !important;
+    }
+}
+
+/* Точная подгонка ширины, чтобы 1..31 и колонка Начислено с символом ₽ помещались полностью */
+.t13-cell {
+    width: 21px;
+    height: 22px;
+    font-size: 10px;
+}
+
+.t13-money-col {
+    min-width: 82px;
+    padding: 2px 8px !important;
+}
+
+/* Нижняя цветная легенда и строка подписей под табелем */
+.t13-footer {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.t13-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.t13-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.t13-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 10px;
+}
+
+.t13-badge.is-work {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.t13-badge.is-off {
+    background: #991b1b;
+    color: #fecaca;
+}
+
+.t13-badge.is-leave {
+    background: #1d4ed8;
+    color: #dbeafe;
+}
+
+.t13-signatures {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid #334155;
+}
+
+/* Мягкие ненавязчивые линии сетки и пастельные бейджи ячеек (1-в-1 как на референсе) */
+.t13-table th,
+.t13-table td {
+    border: 1px solid #e2e8f0 !important;
+}
+html[data-theme="dark"] .t13-table th,
+html[data-theme="dark"] .t13-table td {
+    border: 1px solid #1e293b !important;
+}
+.t13-cell.cell-work,
+.t13-badge.is-work {
+    background: #dcfce7;
+    color: #166534;
+}
+html[data-theme="dark"] .t13-cell.cell-work,
+html[data-theme="dark"] .t13-badge.is-work {
+    background: rgba(22, 163, 74, 0.24);
+    color: #4ade80;
+}
+.t13-cell.cell-off,
+.t13-badge.is-off {
+    background: #fee2e2;
+    color: #991b1b;
+}
+html[data-theme="dark"] .t13-cell.cell-off,
+html[data-theme="dark"] .t13-badge.is-off {
+    background: rgba(220, 38, 38, 0.24);
+    color: #fca5a5;
+}
+.t13-cell.cell-leave,
+.t13-badge.is-leave {
+    background: #dbeafe;
+    color: #1e40af;
+}
+html[data-theme="dark"] .t13-cell.cell-leave,
+html[data-theme="dark"] .t13-badge.is-leave {
+    background: rgba(37, 99, 235, 0.25);
+    color: #93c5fd;
+}
+
+/* Убираем sticky-наезд колонки Сотрудник на соседние колонки № и Таб. № */
+.t13-table th.t13-emp-col,
+.t13-table td.t13-emp-col {
+    position: static !important;
+    min-width: 165px !important;
+    max-width: 185px !important;
+}
+
+/* Цвета иконок статусов/ролей сотрудников (из реестра web_ui/icons.py) */
+.emp-role-icon {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+.emp-role-icon svg {
+    width: 14px;
+    height: 14px;
+}
+.role-icon-director { color: #f59e0b; }
+.role-icon-head { color: #eab308; }
+.role-icon-foreman { color: #3b82f6; }
+.role-icon-staff { color: #10b981; }
+
+/* Жёсткое закрепление трёх левых колонок (№ | Сотрудник | Таб. №) при горизонтальном скролле */
+.t13-table th.t13-col-num,
+.t13-table td.t13-col-num {
+    position: sticky !important;
+    left: 0 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    z-index: 4 !important;
+    background: #ffffff !important;
+}
+
+.t13-table th.t13-emp-col,
+.t13-table td.t13-emp-col {
+    position: sticky !important;
+    left: 34px !important;
+    width: 175px !important;
+    min-width: 175px !important;
+    max-width: 175px !important;
+    z-index: 4 !important;
+    background: #ffffff !important;
+}
+
+.t13-table th.t13-col-tab,
+.t13-table td.t13-col-tab {
+    position: sticky !important;
+    left: 209px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    z-index: 4 !important;
+    background: #ffffff !important;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+}
+
+.t13-table thead th.t13-col-num,
+.t13-table thead th.t13-emp-col,
+.t13-table thead th.t13-col-tab {
+    background: #f1f5f9 !important;
+    z-index: 5 !important;
+}
+
+html[data-theme="dark"] .t13-table td.t13-col-num,
+html[data-theme="dark"] .t13-table td.t13-emp-col,
+html[data-theme="dark"] .t13-table td.t13-col-tab {
+    background: #111827 !important;
+}
+
+html[data-theme="dark"] .t13-table thead th.t13-col-num,
+html[data-theme="dark"] .t13-table thead th.t13-emp-col,
+html[data-theme="dark"] .t13-table thead th.t13-col-tab {
+    background: #0f172a !important;
+}
