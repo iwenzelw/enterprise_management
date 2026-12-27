@@ -1,0 +1,23 @@
+# Окружение и секреты
+.venv/
+venv/
+.env
+*.sqlite3
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Django
+staticfiles/
+media/
+
+# IDE и система
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
